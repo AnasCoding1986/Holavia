@@ -30,6 +30,13 @@ export default tseslint.config(
                 "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
             },
           ],
+          patterns: [
+            {
+              regex: "(^|/)client\\.server(\\.ts)?$",
+              message:
+                "client.server (service-role admin client) must never be imported in Holavia. Use the publishable client or requireOwner.",
+            },
+          ],
         },
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
