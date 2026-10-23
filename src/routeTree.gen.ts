@@ -10,33 +10,170 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardAccountRouteImport } from './routes/dashboard/account'
+import { Route as DashboardArticlesRouteImport } from './routes/dashboard/articles'
+import { Route as DashboardBackupRouteImport } from './routes/dashboard/backup'
+import { Route as DashboardPagesRouteImport } from './routes/dashboard/pages'
+import { Route as DashboardPicturesRouteImport } from './routes/dashboard/pictures'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
+import { Route as DashboardTopicsRouteImport } from './routes/dashboard/topics'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardAccountRoute = DashboardAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardArticlesRoute = DashboardArticlesRouteImport.update({
+  id: '/articles',
+  path: '/articles',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardBackupRoute = DashboardBackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardPagesRoute = DashboardPagesRouteImport.update({
+  id: '/pages',
+  path: '/pages',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardPicturesRoute = DashboardPicturesRouteImport.update({
+  id: '/pictures',
+  path: '/pictures',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardTopicsRoute = DashboardTopicsRouteImport.update({
+  id: '/topics',
+  path: '/topics',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/articles': typeof DashboardArticlesRoute
+  '/dashboard/backup': typeof DashboardBackupRoute
+  '/dashboard/pages': typeof DashboardPagesRoute
+  '/dashboard/pictures': typeof DashboardPicturesRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/topics': typeof DashboardTopicsRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/articles': typeof DashboardArticlesRoute
+  '/dashboard/backup': typeof DashboardBackupRoute
+  '/dashboard/pages': typeof DashboardPagesRoute
+  '/dashboard/pictures': typeof DashboardPicturesRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/topics': typeof DashboardTopicsRoute
+  '/dashboard': typeof DashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/dashboard/account': typeof DashboardAccountRoute
+  '/dashboard/articles': typeof DashboardArticlesRoute
+  '/dashboard/backup': typeof DashboardBackupRoute
+  '/dashboard/pages': typeof DashboardPagesRoute
+  '/dashboard/pictures': typeof DashboardPicturesRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/topics': typeof DashboardTopicsRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/reset-password'
+    | '/dashboard/account'
+    | '/dashboard/articles'
+    | '/dashboard/backup'
+    | '/dashboard/pages'
+    | '/dashboard/pictures'
+    | '/dashboard/settings'
+    | '/dashboard/topics'
+    | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/dashboard/account'
+    | '/dashboard/articles'
+    | '/dashboard/backup'
+    | '/dashboard/pages'
+    | '/dashboard/pictures'
+    | '/dashboard/settings'
+    | '/dashboard/topics'
+    | '/dashboard'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/reset-password'
+    | '/dashboard/account'
+    | '/dashboard/articles'
+    | '/dashboard/backup'
+    | '/dashboard/pages'
+    | '/dashboard/pictures'
+    | '/dashboard/settings'
+    | '/dashboard/topics'
+    | '/dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +185,117 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/account': {
+      id: '/dashboard/account'
+      path: '/account'
+      fullPath: '/dashboard/account'
+      preLoaderRoute: typeof DashboardAccountRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/articles': {
+      id: '/dashboard/articles'
+      path: '/articles'
+      fullPath: '/dashboard/articles'
+      preLoaderRoute: typeof DashboardArticlesRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/backup': {
+      id: '/dashboard/backup'
+      path: '/backup'
+      fullPath: '/dashboard/backup'
+      preLoaderRoute: typeof DashboardBackupRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/pages': {
+      id: '/dashboard/pages'
+      path: '/pages'
+      fullPath: '/dashboard/pages'
+      preLoaderRoute: typeof DashboardPagesRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/pictures': {
+      id: '/dashboard/pictures'
+      path: '/pictures'
+      fullPath: '/dashboard/pictures'
+      preLoaderRoute: typeof DashboardPicturesRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/topics': {
+      id: '/dashboard/topics'
+      path: '/topics'
+      fullPath: '/dashboard/topics'
+      preLoaderRoute: typeof DashboardTopicsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
   }
 }
 
+interface DashboardRouteRouteChildren {
+  DashboardAccountRoute: typeof DashboardAccountRoute
+  DashboardArticlesRoute: typeof DashboardArticlesRoute
+  DashboardBackupRoute: typeof DashboardBackupRoute
+  DashboardPagesRoute: typeof DashboardPagesRoute
+  DashboardPicturesRoute: typeof DashboardPicturesRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardTopicsRoute: typeof DashboardTopicsRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardAccountRoute: DashboardAccountRoute,
+  DashboardArticlesRoute: DashboardArticlesRoute,
+  DashboardBackupRoute: DashboardBackupRoute,
+  DashboardPagesRoute: DashboardPagesRoute,
+  DashboardPicturesRoute: DashboardPicturesRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardTopicsRoute: DashboardTopicsRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
