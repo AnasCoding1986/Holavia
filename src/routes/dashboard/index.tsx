@@ -6,7 +6,11 @@ export const Route = createFileRoute("/dashboard/")({
 
 const PANELS = [
   { to: "/dashboard/articles", title: "Articles", line: "Write, edit and publish posts." },
-  { to: "/dashboard/pictures", title: "Pictures", line: "Upload images with alt text and captions." },
+  {
+    to: "/dashboard/pictures",
+    title: "Pictures",
+    line: "Upload images with alt text and captions.",
+  },
   { to: "/dashboard/topics", title: "Topics", line: "Food, Sleep, Mind and Movement." },
   { to: "/dashboard/pages", title: "Pages", line: "About, Contact, Health note and Privacy." },
 ] as const;

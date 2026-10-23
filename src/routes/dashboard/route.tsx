@@ -21,10 +21,7 @@ const NAV = [
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
   head: () => ({
-    meta: [
-      { title: "Dashboard — Holavia" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Dashboard — Holavia" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   beforeLoad: async () => {
     const result = await checkCurrentUserIsOwner();
