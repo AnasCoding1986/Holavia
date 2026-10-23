@@ -14,16 +14,246 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      articles: {
+        Row: {
+          body_html: string
+          body_json: Json
+          body_text: string
+          cover_image_id: string | null
+          created_at: string
+          excerpt: string | null
+          featured: boolean
+          id: string
+          published_at: string | null
+          reading_time_minutes: number
+          search: unknown
+          slug: string
+          status: string
+          title: string
+          topic_id: string
+          updated_at: string
+        }
+        Insert: {
+          body_html?: string
+          body_json?: Json
+          body_text?: string
+          cover_image_id?: string | null
+          created_at?: string
+          excerpt?: string | null
+          featured?: boolean
+          id?: string
+          published_at?: string | null
+          reading_time_minutes?: number
+          search?: unknown
+          slug: string
+          status?: string
+          title: string
+          topic_id: string
+          updated_at?: string
+        }
+        Update: {
+          body_html?: string
+          body_json?: Json
+          body_text?: string
+          cover_image_id?: string | null
+          created_at?: string
+          excerpt?: string | null
+          featured?: boolean
+          id?: string
+          published_at?: string | null
+          reading_time_minutes?: number
+          search?: unknown
+          slug?: string
+          status?: string
+          title?: string
+          topic_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articles_cover_image_id_fkey"
+            columns: ["cover_image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "articles_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      images: {
+        Row: {
+          alt_text: string
+          caption: string | null
+          created_at: string
+          height: number | null
+          id: string
+          storage_path: string
+          width: number | null
+        }
+        Insert: {
+          alt_text?: string
+          caption?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          storage_path: string
+          width?: number | null
+        }
+        Update: {
+          alt_text?: string
+          caption?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          storage_path?: string
+          width?: number | null
+        }
+        Relationships: []
+      }
+      pages: {
+        Row: {
+          body_html: string
+          body_json: Json
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body_html?: string
+          body_json?: Json
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body_html?: string
+          body_json?: Json
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          blog_title: string
+          contact_email: string | null
+          default_share_image_id: string | null
+          footer_text: string | null
+          home_welcome: string | null
+          id: number
+          last_backup_at: string | null
+          profile_image_id: string | null
+          social_links: Json
+          tagline: string | null
+          updated_at: string
+        }
+        Insert: {
+          blog_title?: string
+          contact_email?: string | null
+          default_share_image_id?: string | null
+          footer_text?: string | null
+          home_welcome?: string | null
+          id?: number
+          last_backup_at?: string | null
+          profile_image_id?: string | null
+          social_links?: Json
+          tagline?: string | null
+          updated_at?: string
+        }
+        Update: {
+          blog_title?: string
+          contact_email?: string | null
+          default_share_image_id?: string | null
+          footer_text?: string | null
+          home_welcome?: string | null
+          id?: number
+          last_backup_at?: string | null
+          profile_image_id?: string | null
+          social_links?: Json
+          tagline?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_settings_default_share_image_id_fkey"
+            columns: ["default_share_image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_settings_profile_image_id_fkey"
+            columns: ["profile_image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      topics: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "owner"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +380,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["owner"],
+    },
   },
 } as const
