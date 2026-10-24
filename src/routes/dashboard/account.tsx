@@ -85,7 +85,7 @@ function AccountPage() {
             onChange={(e) => setNext(e.target.value)}
             className="h-11"
           />
-          <p className="text-xs text-muted-foreground">At least {MIN_LENGTH} characters.</p>
+          <p className="text-sm text-muted-foreground">At least {MIN_LENGTH} characters.</p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="confirm-password">Confirm new password</Label>

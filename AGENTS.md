@@ -13,3 +13,10 @@
 - Every dashboard server function uses `requireOwner` (src/lib/require-owner.ts): it validates the bearer session and has_role owner server-side, so UI checks are never the only gate.
 - `/dashboard` is a client-only (`ssr: false`) layout whose beforeLoad checks session + owner role; the session lives in browser storage, which SSR cannot read.
 - Never import `client.server` (enforced by ESLint): the app must not use the service-role key.
+
+## Design system (Step 4)
+- All visual values come from tokens in src/styles.css (oklch colors, spacing 4–96px scale, radius sm/md/lg/pill, one --shadow-soft). No one-off colors, sizes or spacing in components.
+- Light theme only. Fonts: Fraunces Variable (headings, 500–600) and Source Sans 3 Variable (body 18px/1.65), self-hosted via @fontsource, imported in src/styles.css; the body font is preloaded in __root.tsx.
+- sage is for backgrounds/chips/dividers only (never text on cream); terracotta text/links use terracotta-text (#96492E); small text never below 14px (text-sm).
+- Lucide icons use one stroke width (1.75) enforced by a .lucide rule in styles.css.
+- Rendered article HTML uses the .prose-article class in styles.css (reading width 65ch); reused by the public article page and editor preview.
