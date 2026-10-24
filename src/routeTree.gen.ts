@@ -20,6 +20,7 @@ import { Route as DashboardBackupRouteImport } from './routes/dashboard/backup'
 import { Route as DashboardPagesRouteImport } from './routes/dashboard/pages'
 import { Route as DashboardPicturesRouteImport } from './routes/dashboard/pictures'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
+import { Route as DashboardStyleGuideRouteImport } from './routes/dashboard/style-guide'
 import { Route as DashboardTopicsRouteImport } from './routes/dashboard/topics'
 
 const IndexRoute = IndexRouteImport.update({
@@ -77,6 +78,11 @@ const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardStyleGuideRoute = DashboardStyleGuideRouteImport.update({
+  id: '/style-guide',
+  path: '/style-guide',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardTopicsRoute = DashboardTopicsRouteImport.update({
   id: '/topics',
   path: '/topics',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/pages': typeof DashboardPagesRoute
   '/dashboard/pictures': typeof DashboardPicturesRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/dashboard/pages': typeof DashboardPagesRoute
   '/dashboard/pictures': typeof DashboardPicturesRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/dashboard': typeof DashboardIndexRoute
 }
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/dashboard/pages': typeof DashboardPagesRoute
   '/dashboard/pictures': typeof DashboardPicturesRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/dashboard/pages'
     | '/dashboard/pictures'
     | '/dashboard/settings'
+    | '/dashboard/style-guide'
     | '/dashboard/topics'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/dashboard/pages'
     | '/dashboard/pictures'
     | '/dashboard/settings'
+    | '/dashboard/style-guide'
     | '/dashboard/topics'
     | '/dashboard'
   id:
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/dashboard/pages'
     | '/dashboard/pictures'
     | '/dashboard/settings'
+    | '/dashboard/style-guide'
     | '/dashboard/topics'
     | '/dashboard/'
   fileRoutesById: FileRoutesById
@@ -255,6 +267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/style-guide': {
+      id: '/dashboard/style-guide'
+      path: '/style-guide'
+      fullPath: '/dashboard/style-guide'
+      preLoaderRoute: typeof DashboardStyleGuideRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/topics': {
       id: '/dashboard/topics'
       path: '/topics'
@@ -272,6 +291,7 @@ interface DashboardRouteRouteChildren {
   DashboardPagesRoute: typeof DashboardPagesRoute
   DashboardPicturesRoute: typeof DashboardPicturesRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardStyleGuideRoute: typeof DashboardStyleGuideRoute
   DashboardTopicsRoute: typeof DashboardTopicsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
@@ -283,6 +303,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardPagesRoute: DashboardPagesRoute,
   DashboardPicturesRoute: DashboardPicturesRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardStyleGuideRoute: DashboardStyleGuideRoute,
   DashboardTopicsRoute: DashboardTopicsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }

@@ -3,6 +3,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -100,8 +101,8 @@ function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <div className="w-full max-w-sm">
-        <p className="mb-2 text-sm font-medium text-muted-foreground">Holavia</p>
-        <h1 className="mb-6 text-2xl font-semibold text-foreground">Owner login</h1>
+        <Logo size="md" className="mb-6" />
+        <h1 className="mb-6 text-h3 text-foreground">Owner login</h1>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <fieldset disabled={locked || loading} className="space-y-4">
             <div className="space-y-2">

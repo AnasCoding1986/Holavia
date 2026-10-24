@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/
 import { Menu } from "lucide-react";
 import { useState } from "react";
 
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +17,7 @@ const NAV = [
   { to: "/dashboard/settings", label: "Settings" },
   { to: "/dashboard/backup", label: "Backup" },
   { to: "/dashboard/account", label: "Account" },
+  { to: "/dashboard/style-guide", label: "Style guide" },
 ] as const;
 
 export const Route = createFileRoute("/dashboard")({
@@ -71,13 +73,15 @@ function DashboardLayout() {
   return (
     <div className="min-h-screen bg-background md:flex">
       <aside className="hidden w-60 shrink-0 flex-col gap-6 border-r border-border p-4 md:flex">
-        <p className="px-3 text-lg font-semibold text-foreground">Holavia</p>
+        <div className="px-3">
+          <Logo size="sm" />
+        </div>
         <NavLinks />
         <div className="mt-auto">{logOutButton}</div>
       </aside>
 
       <header className="flex items-center justify-between border-b border-border px-4 py-2 md:hidden">
-        <p className="text-lg font-semibold text-foreground">Holavia</p>
+        <Logo size="sm" />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Open menu">
