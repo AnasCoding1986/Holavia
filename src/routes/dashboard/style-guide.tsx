@@ -24,10 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/dashboard/style-guide")({
   head: () => ({
-    meta: [
-      { title: "Style guide — Holavia" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Style guide — Holavia" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: StyleGuide,
 });
@@ -39,17 +36,47 @@ const SWATCHES = [
   { name: "Muted text", hex: "#565B48", token: "text-muted-foreground", note: "6.3:1 on cream" },
   { name: "Olive (primary)", hex: "#566338", token: "bg-primary", note: "5.8:1 with cream text" },
   { name: "Olive dark (hover)", hex: "#424E2A", token: "bg-primary-hover", note: "8.0:1 on cream" },
-  { name: "Sage", hex: "#85976A", token: "bg-sage", note: "Backgrounds and chips only, never text" },
-  { name: "Sage tint", hex: "#E7EAD9", token: "bg-secondary", note: "Soft fills, 11.4:1 with text" },
-  { name: "Terracotta", hex: "#B8664A", token: "text-terracotta", note: "Icons and large accents only" },
-  { name: "Terracotta text", hex: "#96492E", token: "text-terracotta-text", note: "5.7:1 on cream, safe for links" },
-  { name: "Soft terracotta", hex: "#D9957A", token: "bg-terracotta-soft", note: "Rare decorative use" },
+  {
+    name: "Sage",
+    hex: "#85976A",
+    token: "bg-sage",
+    note: "Backgrounds and chips only, never text",
+  },
+  {
+    name: "Sage tint",
+    hex: "#E7EAD9",
+    token: "bg-secondary",
+    note: "Soft fills, 11.4:1 with text",
+  },
+  {
+    name: "Terracotta",
+    hex: "#B8664A",
+    token: "text-terracotta",
+    note: "Icons and large accents only",
+  },
+  {
+    name: "Terracotta text",
+    hex: "#96492E",
+    token: "text-terracotta-text",
+    note: "5.7:1 on cream, safe for links",
+  },
+  {
+    name: "Soft terracotta",
+    hex: "#D9957A",
+    token: "bg-terracotta-soft",
+    note: "Rare decorative use",
+  },
   { name: "Danger", hex: "#A63A28", token: "bg-destructive", note: "5.8:1 with cream text" },
   { name: "Success", hex: "#3E6B2F", token: "text-success", note: "5.6:1 on cream" },
   { name: "Warning", hex: "#8A5A12", token: "text-warning", note: "5.3:1 on cream" },
   { name: "Info", hex: "#2F6670", token: "text-info", note: "5.8:1 on cream" },
   { name: "Input border", hex: "#8F8568", token: "border-input", note: "3.3:1 on cream" },
-  { name: "Divider border", hex: "#D8D2BC", token: "border-border", note: "Decorative dividers only" },
+  {
+    name: "Divider border",
+    hex: "#D8D2BC",
+    token: "border-border",
+    note: "Decorative dividers only",
+  },
 ] as const;
 
 const SPACING = [4, 8, 16, 24, 32, 48, 64, 96] as const;
@@ -112,9 +139,9 @@ function StyleGuide() {
           <p className="text-h3 text-foreground">A slower mind, one breath at a time</p>
           <p className="text-h4 text-foreground">Movement that fits into a day</p>
           <p className="max-w-prose">
-            Body text is Source Sans 3 at 18px with a line height of 1.65, set to a reading width
-            of about 65 characters. Headings are Fraunces, a soft warm serif, at weights 500–600.
-            Small text never drops below 14px.
+            Body text is Source Sans 3 at 18px with a line height of 1.65, set to a reading width of
+            about 65 characters. Headings are Fraunces, a soft warm serif, at weights 500–600. Small
+            text never drops below 14px.
           </p>
           <p className="text-sm text-muted-foreground">
             Small muted text, 14px — used for captions and helper lines.
@@ -238,7 +265,9 @@ function StyleGuide() {
             title="Publish this article?"
             description="It will be visible to every reader on the public site. You can unpublish it later."
             confirmLabel="Publish"
-            onConfirm={() => toast.success("Article published.", { description: "It is now live on the site." })}
+            onConfirm={() =>
+              toast.success("Article published.", { description: "It is now live on the site." })
+            }
           />
           <ConfirmDialog
             trigger={<Button variant="destructive">Delete article</Button>}
@@ -277,10 +306,9 @@ function StyleGuide() {
           <h2>The evening wind-down</h2>
           <p>
             Most of us treat sleep like a switch: work, scroll, lights out. But the brain settles
-            better with a runway. An hour of dimmer light, a warm shower and a few pages of a
-            paper book can do more than any supplement. If you want the details,{" "}
-            <a href="/dashboard/style-guide">our sleep notes</a> collect the studies worth
-            reading.
+            better with a runway. An hour of dimmer light, a warm shower and a few pages of a paper
+            book can do more than any supplement. If you want the details,{" "}
+            <a href="/dashboard/style-guide">our sleep notes</a> collect the studies worth reading.
           </p>
           <h3>What helps, gently</h3>
           <ul>
@@ -289,14 +317,14 @@ function StyleGuide() {
             <li>Write tomorrow's top task on paper so it stops circling in your head.</li>
           </ul>
           <blockquote>
-            Rest is not a reward for finishing everything. It is part of how anything gets
-            finished at all.
+            Rest is not a reward for finishing everything. It is part of how anything gets finished
+            at all.
           </blockquote>
           <h3>A note on food</h3>
           <p>
             <strong>Regular, unhurried meals</strong> beat perfect ones. A plate with something
-            green, something with protein and something you genuinely enjoy is enough for most
-            days — <em>no tracking app required</em>.
+            green, something with protein and something you genuinely enjoy is enough for most days
+            — <em>no tracking app required</em>.
           </p>
           <ol>
             <li>Start with water before coffee in the morning.</li>
