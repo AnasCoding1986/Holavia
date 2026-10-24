@@ -13,6 +13,8 @@
 - Every dashboard server function uses `requireOwner` (src/lib/require-owner.ts): it validates the bearer session and has_role owner server-side, so UI checks are never the only gate.
 - `/dashboard` is a client-only (`ssr: false`) layout whose beforeLoad checks session + owner role; the session lives in browser storage, which SSR cannot read.
 - Never import `client.server` (enforced by ESLint): the app must not use the service-role key.
+- The index redirects to the existing login page until a public home page is requested, so the preview never serves the template loading placeholder.
+- Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
 
 ## Design system (Step 4)
 - All visual values come from tokens in src/styles.css (oklch colors, spacing 4–96px scale, radius sm/md/lg/pill, one --shadow-soft). No one-off colors, sizes or spacing in components.

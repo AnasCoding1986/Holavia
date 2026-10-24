@@ -10,3 +10,10 @@
 - [x] Verify: contrast table, typecheck, lint, Playwright, no migration
 
 Done. Style guide page verified by typecheck/build only (owner login required; no session available in sandbox).
+
+# Preview recovery and local brand assets
+
+- [x] Diagnose loading with logs and browser evidence; report the exact cause
+- [x] Apply the smallest preview fix without redesign, auth, or database changes
+- [x] Store logo and favicon locally; remove the logo asset pointer
+- [x] Verify /, /login, and signed-out /dashboard; run relevant tests and inspect build results

@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/logo.png.asset.json";
+import logoImage from "@/assets/logo.png";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
@@ -19,6 +19,6 @@ export function Logo({
   className?: string;
 }) {
   return (
-    <img src={logoAsset.url} alt="Holavia" className={cn("w-auto", SIZES[size], className)} />
+    <img src={logoImage} alt="Holavia" className={cn("w-auto", SIZES[size], className)} />
   );
 }
