@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ArticlePreview } from "@/components/dashboard/article-preview";
-import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { StatusChip } from "@/components/status-chip";
 import { TopicChip } from "@/components/topic-chip";
@@ -178,6 +177,21 @@ function ArticlesPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the draft.");
       setCreating(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteArticleFn({ data: { id: deleteTarget.id } });
+      toast.success("Article deleted.");
+      setDeleteTarget(null);
+      await articlesQuery.refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete the article.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -397,6 +411,23 @@ function ArticlesPage() {
           </nav>
         </>
       )}
+
+      <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogTitle>Delete “{deleteTarget?.title}”?</DialogTitle>
+          <p className="text-muted-foreground">
+            This cannot be undone. The article and its search entry will be removed.
+          </p>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" loading={deleting} onClick={() => void confirmDelete()}>
+              Delete
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={preview !== null} onOpenChange={(open) => !open && setPreview(null)}>
         <DialogContent className="flex h-[80vh] max-w-3xl flex-col">
