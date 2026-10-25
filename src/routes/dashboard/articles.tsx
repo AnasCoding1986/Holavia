@@ -139,6 +139,8 @@ function ArticlesPage() {
   const [qInput, setQInput] = useState(search.q);
   const [creating, setCreating] = useState(false);
   const [preview, setPreview] = useState<ArticleRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ArticleRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const topicsQuery = useQuery({ queryKey: ["topics"], queryFn: () => listTopicsFn() });
   const topics: TopicRow[] = topicsQuery.data ?? [];
@@ -327,6 +329,7 @@ function ArticlesPage() {
                     <RowActions
                       article={a}
                       onPreview={() => setPreview(a)}
+                      onDelete={() => setDeleteTarget(a)}
                       onChanged={() => void articlesQuery.refetch()}
                     />
                   </td>
@@ -350,6 +353,7 @@ function ArticlesPage() {
                   <RowActions
                     article={a}
                     onPreview={() => setPreview(a)}
+                    onDelete={() => setDeleteTarget(a)}
                     onChanged={() => void articlesQuery.refetch()}
                   />
                 </div>
