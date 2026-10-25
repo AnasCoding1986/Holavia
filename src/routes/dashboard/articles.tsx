@@ -97,11 +97,7 @@ function RowActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <Link
-            to="/dashboard/articles/$id"
-            params={{ id: article.id }}
-            search={filters}
-          >
+          <Link to="/dashboard/articles/$id" params={{ id: article.id }} search={filters}>
             Edit
           </Link>
         </DropdownMenuItem>
@@ -125,7 +121,8 @@ function RowActions({
             disabled={busy}
             onSelect={() =>
               run(
-                () => setArticleFeaturedFn({ data: { id: article.id, featured: !article.featured } }),
+                () =>
+                  setArticleFeaturedFn({ data: { id: article.id, featured: !article.featured } }),
                 article.featured ? "No longer featured." : "Featured.",
               )
             }
@@ -183,9 +180,11 @@ function ArticlesPage() {
     setCreating(true);
     try {
       const { id } = await createDraftFn();
-      await navigate({ to: "/dashboard/articles/$id",
+      await navigate({
+        to: "/dashboard/articles/$id",
         params: { id },
-        search: { q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }, });
+        search: { q: filters.q, status: filters.status, topic: filters.topic, page: filters.page },
+      });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the draft.");
       setCreating(false);
@@ -237,7 +236,9 @@ function ArticlesPage() {
             <Select
               value={filters.topic || "all"}
               onValueChange={(v) =>
-                void navigate({ search: (prev) => ({ ...prev, topic: v === "all" ? "" : v, page: 1 }) })
+                void navigate({
+                  search: (prev) => ({ ...prev, topic: v === "all" ? "" : v, page: 1 }),
+                })
               }
             >
               <SelectTrigger id="article-topic" className="sm:w-44">
@@ -329,7 +330,12 @@ function ArticlesPage() {
                     <Link
                       to="/dashboard/articles/$id"
                       params={{ id: a.id }}
-                      search={{ q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }}
+                      search={{
+                        q: filters.q,
+                        status: filters.status,
+                        topic: filters.topic,
+                        page: filters.page,
+                      }}
                       className="block truncate font-medium text-foreground hover:text-terracotta-text"
                     >
                       {a.title}
@@ -374,7 +380,12 @@ function ArticlesPage() {
                   <Link
                     to="/dashboard/articles/$id"
                     params={{ id: a.id }}
-                    search={{ q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }}
+                    search={{
+                      q: filters.q,
+                      status: filters.status,
+                      topic: filters.topic,
+                      page: filters.page,
+                    }}
                     className="min-w-0 font-medium text-foreground"
                   >
                     <span className="block truncate">{a.title}</span>
@@ -391,7 +402,10 @@ function ArticlesPage() {
                   <StatusChip status={a.status === "published" ? "published" : "draft"} />
                   <span>{topicName(a.topic_id)}</span>
                   {a.featured ? (
-                    <Star className="h-4 w-4 fill-terracotta text-terracotta" aria-label="Featured" />
+                    <Star
+                      className="h-4 w-4 fill-terracotta text-terracotta"
+                      aria-label="Featured"
+                    />
                   ) : null}
                   <span>· {relativeTime(a.updated_at)}</span>
                 </p>
@@ -399,10 +413,7 @@ function ArticlesPage() {
             ))}
           </ul>
 
-          <nav
-            className="mt-8 flex items-center justify-between"
-            aria-label="Article list pages"
-          >
+          <nav className="mt-8 flex items-center justify-between" aria-label="Article list pages">
             <Button
               variant="outline"
               disabled={filters.page <= 1}

@@ -344,7 +344,9 @@ function EditorPage() {
       setFeatured(!featured);
       toast.success(featured ? "No longer featured." : "Featured.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not update the featured article.");
+      toast.error(
+        error instanceof Error ? error.message : "Could not update the featured article.",
+      );
     } finally {
       setBusy(false);
     }
@@ -647,7 +649,9 @@ function EditorPage() {
       <Dialog open={publishConfirm} onOpenChange={setPublishConfirm}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{isDraft ? "Publish this article?" : "Unpublish this article?"}</DialogTitle>
+            <DialogTitle>
+              {isDraft ? "Publish this article?" : "Unpublish this article?"}
+            </DialogTitle>
             <DialogDescription>
               {isDraft
                 ? "It will be visible to every reader on the public site. You can unpublish it later."

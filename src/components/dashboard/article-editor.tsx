@@ -217,7 +217,11 @@ function EditorToolbar({ editor }: { editor: Editor }) {
       >
         <Quote className="h-5 w-5" aria-hidden="true" />
       </ToolbarButton>
-      <ToolbarButton label="Add or edit link" pressed={state.link} onClick={() => setLinkOpen(true)}>
+      <ToolbarButton
+        label="Add or edit link"
+        pressed={state.link}
+        onClick={() => setLinkOpen(true)}
+      >
         <Link2 className="h-5 w-5" aria-hidden="true" />
       </ToolbarButton>
       <ToolbarButton
