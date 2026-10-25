@@ -17,3 +17,20 @@ Done. Style guide page verified by typecheck/build only (owner login required; n
 - [x] Apply the smallest preview fix without redesign, auth, or database changes
 - [x] Store logo and favicon locally; remove the logo asset pointer
 - [x] Verify /, /login, and signed-out /dashboard; run relevant tests and inspect build results
+
+# Step 5 — Dashboard article tools
+
+- [x] Style guide fixes: real swatch colors (inline styles), Fraunces specimens, 44px chips
+- [x] Shared libs: slug, reading time, sanitize-article, paste-normalize
+- [x] Server functions (requireOwner): list/get/create/save/update/status/feature/delete/overview
+- [x] Articles list: search, status + topic filters, pagination, row actions, phone cards
+- [x] Editor: TipTap toolbar, auto-slug, excerpt counter + suggestion, autosave drafts,
+      local-only published edits, localStorage safety copy, leave warnings, preview panel
+- [x] Overview: real draft/published counts + 5 recently edited
+- [x] Tests: slug, reading time, sanitizer, Google Docs paste (24 passing)
+- [x] Verify: typecheck 0, lint 0 on changed files, build OK, signed-out redirects
+
+Editor flows verified by typecheck/build/tests only — no owner session available in the
+sandbox, so publish/autosave/restore were not exercised end to end.
+
+Next: Step 6 — pictures (uploads, alt text, cover images).

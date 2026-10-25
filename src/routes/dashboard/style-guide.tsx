@@ -118,7 +118,8 @@ function StyleGuide() {
           {SWATCHES.map((s) => (
             <li key={s.hex} className="flex items-center gap-4">
               <span
-                className={`h-12 w-12 shrink-0 rounded-md border border-border ${s.token.split(" ")[0]}`}
+                className="h-12 w-12 shrink-0 rounded-md border border-border"
+                style={{ backgroundColor: s.hex }}
                 aria-hidden="true"
               />
               <span>
@@ -134,10 +135,10 @@ function StyleGuide() {
 
       <Section title="Typography">
         <div className="space-y-6">
-          <p className="text-h1 text-foreground">Sleep is the quiet repair crew</p>
-          <p className="text-h2 text-foreground">Eating well without the rules</p>
-          <p className="text-h3 text-foreground">A slower mind, one breath at a time</p>
-          <p className="text-h4 text-foreground">Movement that fits into a day</p>
+          <p className="font-serif text-h1 text-foreground">Sleep is the quiet repair crew</p>
+          <p className="font-serif text-h2 text-foreground">Eating well without the rules</p>
+          <p className="font-serif text-h3 text-foreground">A slower mind, one breath at a time</p>
+          <p className="font-serif text-h4 text-foreground">Movement that fits into a day</p>
           <p className="max-w-prose">
             Body text is Source Sans 3 at 18px with a line height of 1.65, set to a reading width of
             about 65 characters. Headings are Fraunces, a soft warm serif, at weights 500–600. Small
