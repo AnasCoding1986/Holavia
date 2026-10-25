@@ -126,7 +126,7 @@ function RowActions({
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+        <DropdownMenuItem className="text-destructive" onSelect={onDelete}>
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -175,7 +175,7 @@ function ArticlesPage() {
     setCreating(true);
     try {
       const { id } = await createDraftFn();
-      await navigate({ to: "/dashboard/articles/$id", params: { id } });
+      await navigate({ to: "/dashboard/articles/$id", params: { id }, search: (prev) => ({ ...prev }) });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the draft.");
       setCreating(false);
@@ -319,6 +319,7 @@ function ArticlesPage() {
                     <Link
                       to="/dashboard/articles/$id"
                       params={{ id: a.id }}
+                      search={(prev) => prev}
                       className="block truncate font-medium text-foreground hover:text-terracotta-text"
                     >
                       {a.title}

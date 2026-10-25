@@ -67,6 +67,7 @@ function Overview() {
                 <Link
                   to="/dashboard/articles/$id"
                   params={{ id: a.id }}
+                  search={(prev) => prev}
                   className="flex min-h-11 items-center justify-between gap-4 px-4 py-3 hover:bg-accent"
                 >
                   <span className="min-w-0 truncate font-medium text-foreground">{a.title}</span>
