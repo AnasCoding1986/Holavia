@@ -355,6 +355,7 @@ function ArticlesPage() {
                   <td className="py-3 text-right">
                     <RowActions
                       article={a}
+                      filters={filters}
                       onPreview={() => setPreview(a)}
                       onDelete={() => setDeleteTarget(a)}
                       onChanged={() => void articlesQuery.refetch()}
@@ -380,6 +381,7 @@ function ArticlesPage() {
                   </Link>
                   <RowActions
                     article={a}
+                    filters={filters}
                     onPreview={() => setPreview(a)}
                     onDelete={() => setDeleteTarget(a)}
                     onChanged={() => void articlesQuery.refetch()}
