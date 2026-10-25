@@ -59,10 +59,12 @@ function relativeTime(iso: string): string {
 function RowActions({
   article,
   onPreview,
+  onDelete,
   onChanged,
 }: {
   article: ArticleRow;
   onPreview: () => void;
+  onDelete: () => void;
   onChanged: () => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -123,25 +125,9 @@ function RowActions({
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
-        <ConfirmDialog
-          trigger={
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={(e) => e.preventDefault()}
-              className="w-full"
-            >
-              Delete
-            </DropdownMenuItem>
-          }
-          title={`Delete “${article.title}”?`}
-          description="This cannot be undone. The article and its search entry will be removed."
-          confirmLabel="Delete"
-          variant="delete"
-          loading={busy}
-          onConfirm={() =>
-            void run(() => deleteArticleFn({ data: { id: article.id } }), "Article deleted.")
-          }
-        />
+        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+          Delete
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
