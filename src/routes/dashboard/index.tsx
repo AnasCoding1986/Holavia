@@ -1,4 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { formatDistanceToNow } from "date-fns";
+
+import { StatusChip } from "@/components/status-chip";
+import { Skeleton } from "@/components/ui/skeleton";
+import { overviewStatsFn } from "@/lib/articles.functions";
 
 export const Route = createFileRoute("/dashboard/")({
   component: Overview,
@@ -17,12 +23,64 @@ const PANELS = [
 
 function Overview() {
   const { ownerEmail } = Route.useRouteContext();
+  const stats = useQuery({ queryKey: ["overview-stats"], queryFn: () => overviewStatsFn() });
+
   return (
     <div className="max-w-3xl">
       <h1 className="mb-2 text-2xl font-semibold text-foreground">Overview</h1>
       <p className="mb-8 text-muted-foreground">
         Welcome back{ownerEmail ? `, ${ownerEmail}` : ""}. Pick a section to get started.
       </p>
+
+      {stats.isPending ? (
+        <div className="mb-8 grid gap-4 sm:grid-cols-2" aria-label="Loading counts">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      ) : stats.isError ? (
+        <p className="mb-8 text-sm text-muted-foreground">
+          The counts could not be loaded right now.
+        </p>
+      ) : (
+        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-border bg-surface p-4">
+            <p className="text-h2 text-foreground">{stats.data.drafts}</p>
+            <p className="text-sm text-muted-foreground">
+              {stats.data.drafts === 1 ? "draft" : "drafts"} in progress
+            </p>
+          </div>
+          <div className="rounded-lg border border-border bg-surface p-4">
+            <p className="text-h2 text-foreground">{stats.data.published}</p>
+            <p className="text-sm text-muted-foreground">
+              published {stats.data.published === 1 ? "article" : "articles"}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {stats.data && stats.data.recent.length > 0 ? (
+        <section className="mb-8">
+          <h2 className="mb-4 text-h4 text-foreground">Recently edited</h2>
+          <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+            {stats.data.recent.map((a) => (
+              <li key={a.id}>
+                <Link
+                  to="/dashboard/articles/$id"
+                  params={{ id: a.id }}
+                  className="flex min-h-11 items-center justify-between gap-4 px-4 py-3 hover:bg-accent"
+                >
+                  <span className="min-w-0 truncate font-medium text-foreground">{a.title}</span>
+                  <span className="flex shrink-0 items-center gap-3 text-sm text-muted-foreground">
+                    <StatusChip status={a.status === "published" ? "published" : "draft"} />
+                    {formatDistanceToNow(new Date(a.updated_at), { addSuffix: true })}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <ul className="grid gap-4 sm:grid-cols-2">
         {PANELS.map((p) => (
           <li key={p.to}>
