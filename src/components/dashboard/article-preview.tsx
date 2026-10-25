@@ -70,7 +70,6 @@ export function ArticlePreview({
           </p>
           <h1 className="mt-2 text-h2 text-foreground">{title || "Untitled"}</h1>
           {/* Sanitized server-side on save; here it is the owner's own draft. */}
-          {/* eslint-disable-next-line react/no-danger */}
           <div className="prose-article mt-8" dangerouslySetInnerHTML={{ __html: html }} />
         </div>
       </div>
