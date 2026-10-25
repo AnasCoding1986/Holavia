@@ -94,6 +94,7 @@ function RowActions({
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
           <Link to="/dashboard/articles/$id" params={{ id: article.id }}>
+          search={{ q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }}
             Edit
           </Link>
         </DropdownMenuItem>
@@ -135,9 +136,9 @@ function RowActions({
 }
 
 function ArticlesPage() {
-  const search = Route.useSearch();
+  const filters = Route.useSearch();
   const navigate = useNavigate({ from: "/dashboard/articles" });
-  const [qInput, setQInput] = useState(search.q);
+  const [qInput, setQInput] = useState(filters.q);
   const [creating, setCreating] = useState(false);
   const [preview, setPreview] = useState<ArticleRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ArticleRow | null>(null);
@@ -148,34 +149,36 @@ function ArticlesPage() {
   const topicName = (id: string) => topics.find((t) => t.id === id)?.name ?? "—";
 
   const articlesQuery = useQuery({
-    queryKey: ["articles", search.q, search.status, search.topic, search.page],
+    queryKey: ["articles", filters.q, filters.status, filters.topic, filters.page],
     queryFn: () =>
       listArticlesFn({
-        data: { q: search.q, status: search.status, topicId: search.topic, page: search.page },
+        data: { q: filters.q, status: filters.status, topicId: filters.topic, page: filters.page },
       }),
     placeholderData: keepPreviousData,
   });
 
   // Debounce the search box into the URL.
   useEffect(() => {
-    if (qInput === search.q) return;
+    if (qInput === filters.q) return;
     const timer = window.setTimeout(() => {
       void navigate({ search: (prev) => ({ ...prev, q: qInput, page: 1 }) });
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [qInput, search.q, navigate]);
+  }, [qInput, filters.q, navigate]);
 
   const rows = articlesQuery.data?.rows ?? [];
   const total = articlesQuery.data?.total ?? 0;
   const pageSize = articlesQuery.data?.pageSize ?? 20;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const hasFilters = search.q !== "" || search.status !== "all" || search.topic !== "";
+  const hasFilters = filters.q !== "" || filters.status !== "all" || filters.topic !== "";
 
   async function newArticle() {
     setCreating(true);
     try {
       const { id } = await createDraftFn();
-      await navigate({ to: "/dashboard/articles/$id", params: { id }, search: (prev) => ({ ...prev }) });
+      await navigate({ to: "/dashboard/articles/$id",
+        params: { id },
+        search: { q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }, });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the draft.");
       setCreating(false);
@@ -225,7 +228,7 @@ function ArticlesPage() {
           <div className="space-y-2">
             <Label htmlFor="article-topic">Topic</Label>
             <Select
-              value={search.topic || "all"}
+              value={filters.topic || "all"}
               onValueChange={(v) =>
                 void navigate({ search: (prev) => ({ ...prev, topic: v === "all" ? "" : v, page: 1 }) })
               }
@@ -253,7 +256,7 @@ function ArticlesPage() {
             <TopicChip
               key={option.value}
               label={option.label}
-              selected={search.status === option.value}
+              selected={filters.status === option.value}
               onSelect={() =>
                 void navigate({ search: (prev) => ({ ...prev, status: option.value, page: 1 }) })
               }
@@ -319,7 +322,7 @@ function ArticlesPage() {
                     <Link
                       to="/dashboard/articles/$id"
                       params={{ id: a.id }}
-                      search={(prev) => prev}
+                      search={{ q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }}
                       className="block truncate font-medium text-foreground hover:text-terracotta-text"
                     >
                       {a.title}
@@ -363,6 +366,7 @@ function ArticlesPage() {
                   <Link
                     to="/dashboard/articles/$id"
                     params={{ id: a.id }}
+                    search={{ q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }}
                     className="min-w-0 font-medium text-foreground"
                   >
                     <span className="block truncate">{a.title}</span>
@@ -392,7 +396,7 @@ function ArticlesPage() {
           >
             <Button
               variant="outline"
-              disabled={search.page <= 1}
+              disabled={filters.page <= 1}
               onClick={() =>
                 void navigate({ search: (prev) => ({ ...prev, page: prev.page - 1 }) })
               }
@@ -400,11 +404,11 @@ function ArticlesPage() {
               Previous
             </Button>
             <p className="text-sm text-muted-foreground">
-              Page {search.page} of {totalPages}
+              Page {filters.page} of {totalPages}
             </p>
             <Button
               variant="outline"
-              disabled={search.page >= totalPages}
+              disabled={filters.page >= totalPages}
               onClick={() =>
                 void navigate({ search: (prev) => ({ ...prev, page: prev.page + 1 }) })
               }
