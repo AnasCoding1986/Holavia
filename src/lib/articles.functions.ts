@@ -66,7 +66,9 @@ export const getArticleFn = createServerFn({ method: "GET" })
   .handler(async ({ context, data }) => {
     const { data: article, error } = await context.supabase
       .from("articles")
-      .select("*")
+      .select(
+        "id, title, slug, status, featured, excerpt, body_json, body_html, body_text, topic_id, cover_image_id, published_at, reading_time_minutes, created_at, updated_at",
+      )
       .eq("id", data.id)
       .single();
     if (error) throw new Error("Article not found.");
@@ -89,7 +91,7 @@ export const createDraftFn = createServerFn({ method: "POST" })
       .insert({
         title: "Untitled draft",
         slug: `untitled-${randomSlugSuffix()}`,
-        topic_id: topics[0].id,
+        topic_id: topics[0]!.id,
       })
       .select("id")
       .single();

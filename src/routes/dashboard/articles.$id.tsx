@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useBlocker, useNavigate } from "@tanstack/react-router";
+
+import type { Json } from "@/integrations/supabase/types";
 import { ArrowLeft, Eye, Star, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -186,12 +188,13 @@ function EditorPage() {
 
   // Drafts autosave 1.5s after typing stops; published edits stay local.
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty) return undefined;
     if (isDraft) {
       const timer = window.setTimeout(() => void saveDraftRef.current(), 1500);
       return () => window.clearTimeout(timer);
     }
     writeLocal(currentCopy());
+    return undefined;
   }, [dirty, isDraft, title, slug, topicId, excerpt, body, writeLocal, currentCopy]);
 
   // Offer to restore a newer local safety copy.
@@ -354,7 +357,10 @@ function EditorPage() {
       clearLocal();
       setDirty(false);
       toast.success("Article deleted.");
-      await navigate({ to: "/dashboard/articles" });
+      await navigate({
+        to: "/dashboard/articles",
+        search: { q: "", status: "all", topic: "", page: 1 },
+      });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not delete the article.");
       setBusy(false);
@@ -388,6 +394,7 @@ function EditorPage() {
       <div className="mb-6">
         <Link
           to="/dashboard/articles"
+          search={{ q: "", status: "all", topic: "", page: 1 }}
           className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -577,7 +584,7 @@ function EditorPage() {
           <Label>Body</Label>
           <ArticleEditor
             key={editorKey}
-            content={body.json}
+            content={body.json as Json}
             onSnapshot={(snapshot) => {
               setBody(snapshot);
               markDirty();

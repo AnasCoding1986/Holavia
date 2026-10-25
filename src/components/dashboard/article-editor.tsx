@@ -106,7 +106,7 @@ function LinkDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) setUrl((editor.getAttributes("link").href as string) ?? "");
+        if (next) setUrl((editor.getAttributes("link")["href"] as string) ?? "");
         onOpenChange(next);
       }}
     >

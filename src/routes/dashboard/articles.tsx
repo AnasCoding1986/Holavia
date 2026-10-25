@@ -40,12 +40,14 @@ import type { ArticleRow, TopicRow } from "@/lib/dashboard-types";
 
 export const Route = createFileRoute("/dashboard/articles")({
   validateSearch: (search) => ({
-    q: typeof search.q === "string" ? search.q : "",
-    status: typeof search.status === "string" ? search.status : "all",
-    topic: typeof search.topic === "string" ? search.topic : "",
+    q: typeof search["q"] === "string" ? search["q"] : "",
+    status: typeof search["status"] === "string" ? search["status"] : "all",
+    topic: typeof search["topic"] === "string" ? search["topic"] : "",
     page:
-      typeof search.page === "number" && Number.isFinite(search.page) && search.page > 1
-        ? Math.floor(search.page)
+      typeof search["page"] === "number" &&
+      Number.isFinite(search["page"]) &&
+      (search["page"] as number) > 1
+        ? Math.floor(search["page"] as number)
         : 1,
   }),
   component: ArticlesPage,
