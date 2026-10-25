@@ -31,7 +31,9 @@ export function sanitizeArticleHtml(html: string): string {
 
 /** Plain text of an article body, for search, excerpts and reading time. */
 export function articleTextFromHtml(html: string): string {
-  return sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })
+  // Block boundaries become spaces so words never glue together.
+  const spaced = html.replace(/<\/(p|h2|h3|li|blockquote|ul|ol)>/gi, " ");
+  return sanitizeHtml(spaced, { allowedTags: [], allowedAttributes: {} })
     .replace(/\s+/g, " ")
     .trim();
 }
