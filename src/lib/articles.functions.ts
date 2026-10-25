@@ -1,7 +1,8 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import type { Json } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import { readingTimeMinutes } from "@/lib/reading-time";
 import { requireOwner } from "@/lib/require-owner";
 import { articleTextFromHtml, sanitizeArticleHtml } from "@/lib/sanitize-article";
@@ -107,27 +108,13 @@ const saveInput = z.object({
 });
 
 type SaveInput = z.infer<typeof saveInput>;
-type OwnerContext = {
-  supabase: {
-    from: (table: "articles") => {
-      select: (cols: string) => {
-        neq: (
-          col: string,
-          val: string,
-        ) => {
-          or: (filter: string) => PromiseLike<{ data: { slug: string }[] | null }>;
-        };
-      };
-    };
-  };
-};
 
 /**
  * The server, never the browser, decides what is stored: sanitized HTML,
  * plain text, reading time and a unique slug (with -2, -3 … on conflict).
  */
 async function prepareWrite(
-  supabase: OwnerContext["supabase"],
+  supabase: SupabaseClient<Database>,
   data: SaveInput,
 ): Promise<{
   title: string;
