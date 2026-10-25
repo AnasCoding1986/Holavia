@@ -89,7 +89,7 @@ export function normalizePastedHtml(html: string): string {
   const textNodes: Text[] = [];
   while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
   for (const node of textNodes) {
-    node.data = node.data.replace(/ /g, " ");
+    node.data = node.data.replace(/\u00A0/g, " ");
   }
 
   // 6. Drop empty spacer paragraphs.
