@@ -50,9 +50,9 @@ export function normalizePastedHtml(html: string): string {
     const italic = htmlEl.style.fontStyle === "italic";
 
     if (el.tagName === "B") {
-      // A <b> that is not really bold (Google's wrapper style) is unwrapped;
-      // a real one stays and becomes <strong> through TipTap's parse rules.
-      if (!bold) unwrap(el);
+      // A <b> is bold by default; only unwrap it when an explicit inline
+      // style says it is not (Google's wrapper style).
+      if (htmlEl.style.fontWeight && !bold) unwrap(el);
       continue;
     }
 
