@@ -57,13 +57,17 @@ function relativeTime(iso: string): string {
   return formatDistanceToNow(new Date(iso), { addSuffix: true });
 }
 
+type ArticleSearch = { q: string; status: string; topic: string; page: number };
+
 function RowActions({
   article,
+  filters,
   onPreview,
   onDelete,
   onChanged,
 }: {
   article: ArticleRow;
+  filters: ArticleSearch;
   onPreview: () => void;
   onDelete: () => void;
   onChanged: () => void;
@@ -93,8 +97,11 @@ function RowActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <Link to="/dashboard/articles/$id" params={{ id: article.id }}>
-          search={{ q: filters.q, status: filters.status, topic: filters.topic, page: filters.page }}
+          <Link
+            to="/dashboard/articles/$id"
+            params={{ id: article.id }}
+            search={filters}
+          >
             Edit
           </Link>
         </DropdownMenuItem>
