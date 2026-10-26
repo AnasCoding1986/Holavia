@@ -38,7 +38,7 @@ import {
 } from "@/lib/articles.functions";
 import type { ArticleRow, TopicRow } from "@/lib/dashboard-types";
 
-export const Route = createFileRoute("/dashboard/articles")({
+export const Route = createFileRoute("/dashboard/articles/")({
   validateSearch: (search) => ({
     q: typeof search["q"] === "string" ? search["q"] : "",
     status: typeof search["status"] === "string" ? search["status"] : "all",

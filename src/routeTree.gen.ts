@@ -15,13 +15,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardAccountRouteImport } from './routes/dashboard/account'
-import { Route as DashboardArticlesRouteImport } from './routes/dashboard/articles'
 import { Route as DashboardBackupRouteImport } from './routes/dashboard/backup'
 import { Route as DashboardPagesRouteImport } from './routes/dashboard/pages'
 import { Route as DashboardPicturesRouteImport } from './routes/dashboard/pictures'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardStyleGuideRouteImport } from './routes/dashboard/style-guide'
 import { Route as DashboardTopicsRouteImport } from './routes/dashboard/topics'
+import { Route as DashboardArticlesIndexRouteImport } from './routes/dashboard/articles.index'
 import { Route as DashboardArticlesIdRouteImport } from './routes/dashboard/articles.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -54,11 +54,6 @@ const DashboardAccountRoute = DashboardAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
-const DashboardArticlesRoute = DashboardArticlesRouteImport.update({
-  id: '/articles',
-  path: '/articles',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
 const DashboardBackupRoute = DashboardBackupRouteImport.update({
   id: '/backup',
   path: '/backup',
@@ -89,10 +84,15 @@ const DashboardTopicsRoute = DashboardTopicsRouteImport.update({
   path: '/topics',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardArticlesIndexRoute = DashboardArticlesIndexRouteImport.update({
+  id: '/articles/',
+  path: '/articles/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardArticlesIdRoute = DashboardArticlesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => DashboardArticlesRoute,
+  id: '/articles/$id',
+  path: '/articles/$id',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -101,7 +101,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard/account': typeof DashboardAccountRoute
-  '/dashboard/articles': typeof DashboardArticlesRouteWithChildren
   '/dashboard/backup': typeof DashboardBackupRoute
   '/dashboard/pages': typeof DashboardPagesRoute
   '/dashboard/pictures': typeof DashboardPicturesRoute
@@ -110,13 +109,13 @@ export interface FileRoutesByFullPath {
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
+  '/dashboard/articles/': typeof DashboardArticlesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard/account': typeof DashboardAccountRoute
-  '/dashboard/articles': typeof DashboardArticlesRouteWithChildren
   '/dashboard/backup': typeof DashboardBackupRoute
   '/dashboard/pages': typeof DashboardPagesRoute
   '/dashboard/pictures': typeof DashboardPicturesRoute
@@ -125,6 +124,7 @@ export interface FileRoutesByTo {
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
+  '/dashboard/articles': typeof DashboardArticlesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,7 +133,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard/account': typeof DashboardAccountRoute
-  '/dashboard/articles': typeof DashboardArticlesRouteWithChildren
   '/dashboard/backup': typeof DashboardBackupRoute
   '/dashboard/pages': typeof DashboardPagesRoute
   '/dashboard/pictures': typeof DashboardPicturesRoute
@@ -142,6 +141,7 @@ export interface FileRoutesById {
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
+  '/dashboard/articles/': typeof DashboardArticlesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,7 +151,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/dashboard/account'
-    | '/dashboard/articles'
     | '/dashboard/backup'
     | '/dashboard/pages'
     | '/dashboard/pictures'
@@ -160,13 +159,13 @@ export interface FileRouteTypes {
     | '/dashboard/topics'
     | '/dashboard/'
     | '/dashboard/articles/$id'
+    | '/dashboard/articles/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/reset-password'
     | '/dashboard/account'
-    | '/dashboard/articles'
     | '/dashboard/backup'
     | '/dashboard/pages'
     | '/dashboard/pictures'
@@ -175,6 +174,7 @@ export interface FileRouteTypes {
     | '/dashboard/topics'
     | '/dashboard'
     | '/dashboard/articles/$id'
+    | '/dashboard/articles'
   id:
     | '__root__'
     | '/'
@@ -182,7 +182,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/dashboard/account'
-    | '/dashboard/articles'
     | '/dashboard/backup'
     | '/dashboard/pages'
     | '/dashboard/pictures'
@@ -191,6 +190,7 @@ export interface FileRouteTypes {
     | '/dashboard/topics'
     | '/dashboard/'
     | '/dashboard/articles/$id'
+    | '/dashboard/articles/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -244,13 +244,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAccountRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
-    '/dashboard/articles': {
-      id: '/dashboard/articles'
-      path: '/articles'
-      fullPath: '/dashboard/articles'
-      preLoaderRoute: typeof DashboardArticlesRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
     '/dashboard/backup': {
       id: '/dashboard/backup'
       path: '/backup'
@@ -293,30 +286,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardTopicsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/articles/': {
+      id: '/dashboard/articles/'
+      path: '/articles'
+      fullPath: '/dashboard/articles/'
+      preLoaderRoute: typeof DashboardArticlesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/articles/$id': {
       id: '/dashboard/articles/$id'
-      path: '/$id'
+      path: '/articles/$id'
       fullPath: '/dashboard/articles/$id'
       preLoaderRoute: typeof DashboardArticlesIdRouteImport
-      parentRoute: typeof DashboardArticlesRoute
+      parentRoute: typeof DashboardRouteRoute
     }
   }
 }
 
-interface DashboardArticlesRouteChildren {
-  DashboardArticlesIdRoute: typeof DashboardArticlesIdRoute
-}
-
-const DashboardArticlesRouteChildren: DashboardArticlesRouteChildren = {
-  DashboardArticlesIdRoute: DashboardArticlesIdRoute,
-}
-
-const DashboardArticlesRouteWithChildren =
-  DashboardArticlesRoute._addFileChildren(DashboardArticlesRouteChildren)
-
 interface DashboardRouteRouteChildren {
   DashboardAccountRoute: typeof DashboardAccountRoute
-  DashboardArticlesRoute: typeof DashboardArticlesRouteWithChildren
   DashboardBackupRoute: typeof DashboardBackupRoute
   DashboardPagesRoute: typeof DashboardPagesRoute
   DashboardPicturesRoute: typeof DashboardPicturesRoute
@@ -324,11 +312,12 @@ interface DashboardRouteRouteChildren {
   DashboardStyleGuideRoute: typeof DashboardStyleGuideRoute
   DashboardTopicsRoute: typeof DashboardTopicsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardArticlesIdRoute: typeof DashboardArticlesIdRoute
+  DashboardArticlesIndexRoute: typeof DashboardArticlesIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardAccountRoute: DashboardAccountRoute,
-  DashboardArticlesRoute: DashboardArticlesRouteWithChildren,
   DashboardBackupRoute: DashboardBackupRoute,
   DashboardPagesRoute: DashboardPagesRoute,
   DashboardPicturesRoute: DashboardPicturesRoute,
@@ -336,6 +325,8 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardStyleGuideRoute: DashboardStyleGuideRoute,
   DashboardTopicsRoute: DashboardTopicsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardArticlesIdRoute: DashboardArticlesIdRoute,
+  DashboardArticlesIndexRoute: DashboardArticlesIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
