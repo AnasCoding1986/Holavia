@@ -27,6 +27,100 @@ function numericWeight(el: HTMLElement): number {
   return Number.isNaN(n) ? 400 : n;
 }
 
+/** Build semantic nodes without interpreting pasted text as HTML. */
+function appendInline(doc: Document, parent: Node, text: string): void {
+  const patterns =
+    /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|(?:https?:\/\/|mailto:)[^\s]+|\*\*([^*\n]+)\*\*|(?<![\w_])__([^_\n]+)__(?![\w_])|(?<![\w*])\*([^*\n]+)\*(?![\w*])|(?<![\w_])_([^_\n]+)_(?![\w_])/gi;
+  let offset = 0;
+  for (const match of text.matchAll(patterns)) {
+    const index = match.index;
+    parent.appendChild(doc.createTextNode(text.slice(offset, index)));
+    if (match[1] && match[2]) {
+      const link = doc.createElement("a");
+      link.setAttribute("href", match[2]);
+      appendInline(doc, link, match[1]);
+      parent.appendChild(link);
+    } else if (match[3] || match[4]) {
+      const strong = doc.createElement("strong");
+      appendInline(doc, strong, match[3] ?? match[4] ?? "");
+      parent.appendChild(strong);
+    } else if (match[5] || match[6]) {
+      const em = doc.createElement("em");
+      em.appendChild(doc.createTextNode(match[5] ?? match[6] ?? ""));
+      parent.appendChild(em);
+    } else {
+      // Consume bare URLs intact: underscores in them are never emphasis.
+      parent.appendChild(doc.createTextNode(match[0]));
+    }
+    offset = index + match[0].length;
+  }
+  parent.appendChild(doc.createTextNode(text.slice(offset)));
+}
+
+function convertPlainParagraphs(doc: Document): void {
+  for (const p of Array.from(doc.body.querySelectorAll("p"))) {
+    // Real headings, lists, links and emphasis are already semantic. Leave
+    // them alone; only plain paragraphs (possibly separated by br) qualify.
+    if (p.closest("li, blockquote") || p.querySelector(":not(br)")) continue;
+    const lines = p.innerHTML.replace(/<br\s*\/?\s*>/gi, "\n");
+    const holder = doc.createElement("div");
+    holder.innerHTML = lines;
+    const fragment = doc.createDocumentFragment();
+    for (const raw of (holder.textContent ?? "").split(/\r?\n/)) {
+      const text = raw.trim();
+      if (!text) continue;
+      const heading = /^(#{1,})\s+(.+)$/.exec(text);
+      const task = /^(?:[-*•]\s+)?\[[ x]\]\s+(.*)$/i.exec(text);
+      const bullet = /^[-*•]\s+(.*)$/.exec(text);
+      const ordered = /^(\d+)[.)]\s+(.*)$/.exec(text);
+      const quote = /^>\s+(.*)$/.exec(text);
+      let node: HTMLElement;
+      let body = text;
+      if (heading) {
+        node = doc.createElement((heading[1]?.length ?? 0) <= 2 ? "h2" : "h3");
+        body = heading[2] ?? "";
+      } else if (task || bullet || ordered) {
+        node = doc.createElement(ordered ? "ol" : "ul");
+        const item = doc.createElement("li");
+        appendInline(doc, item, task?.[1] ?? bullet?.[1] ?? ordered?.[2] ?? "");
+        node.appendChild(item);
+        fragment.appendChild(node);
+        continue;
+      } else if (quote) {
+        node = doc.createElement("blockquote");
+        const paragraph = doc.createElement("p");
+        appendInline(doc, paragraph, quote[1] ?? "");
+        node.appendChild(paragraph);
+        fragment.appendChild(node);
+        continue;
+      } else {
+        node = doc.createElement("p");
+      }
+      appendInline(doc, node, body);
+      fragment.appendChild(node);
+    }
+    p.replaceWith(fragment);
+  }
+
+  // Merge adjacent lists of the same kind, ignoring clipboard whitespace.
+  for (const list of Array.from(doc.body.querySelectorAll("ul, ol"))) {
+    if (!list.parentNode) continue;
+    let next = list.nextSibling;
+    while (next) {
+      if (next.nodeType === 3 && !next.textContent?.trim()) {
+        const whitespace = next;
+        next = next.nextSibling;
+        whitespace.remove();
+      } else if (next instanceof Element && next.tagName === list.tagName) {
+        while (next.firstChild) list.appendChild(next.firstChild);
+        const merged = next;
+        next = next.nextSibling;
+        merged.remove();
+      } else break;
+    }
+  }
+}
+
 export function normalizePastedHtml(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
 
@@ -96,6 +190,9 @@ export function normalizePastedHtml(html: string): string {
   for (const p of Array.from(doc.body.querySelectorAll("p"))) {
     if (!p.textContent?.trim()) p.remove();
   }
+
+  // Conversion is confined to the clipboard; stored content remains JSON/HTML.
+  convertPlainParagraphs(doc);
 
   return doc.body.innerHTML;
 }
