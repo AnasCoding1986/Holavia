@@ -350,7 +350,6 @@ function ArticlesPage() {
                   <td className="py-3 text-right">
                     <RowActions
                       article={a}
-                      filters={filters}
                       onPreview={() => setPreview(a)}
                       onDelete={() => setDeleteTarget(a)}
                       onChanged={() => void articlesQuery.refetch()}
@@ -369,19 +368,12 @@ function ArticlesPage() {
                   <Link
                     to="/dashboard/articles/$id"
                     params={{ id: a.id }}
-                    search={{
-                      q: filters.q,
-                      status: filters.status,
-                      topic: filters.topic,
-                      page: filters.page,
-                    }}
                     className="min-w-0 font-medium text-foreground"
                   >
                     <span className="block truncate">{a.title}</span>
                   </Link>
                   <RowActions
                     article={a}
-                    filters={filters}
                     onPreview={() => setPreview(a)}
                     onDelete={() => setDeleteTarget(a)}
                     onChanged={() => void articlesQuery.refetch()}
