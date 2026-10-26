@@ -29,7 +29,8 @@ describe("normalizePastedHtml", () => {
     const out = normalizePastedHtml(
       "<h3><strong>##</strong> Title</h3><p>☑ Done</p><p>✓ Done</p><p>1) First</p>",
     );
-    expect(out).toContain("<h2><strong></strong> Title</h2>");
+    const doc = new DOMParser().parseFromString(out, "text/html");
+    expect(doc.querySelector("h2")?.textContent).toBe("Title");
     expect(out).toContain("<ul><li>Done</li><li>Done</li></ul>");
     expect(out).toContain("<ol><li>First</li></ol>");
     expect(out).not.toMatch(/##|☑|✓|1\)/);
