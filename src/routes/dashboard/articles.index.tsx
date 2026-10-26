@@ -57,17 +57,13 @@ function relativeTime(iso: string): string {
   return formatDistanceToNow(new Date(iso), { addSuffix: true });
 }
 
-type ArticleSearch = { q: string; status: string; topic: string; page: number };
-
 function RowActions({
   article,
-  filters,
   onPreview,
   onDelete,
   onChanged,
 }: {
   article: ArticleRow;
-  filters: ArticleSearch;
   onPreview: () => void;
   onDelete: () => void;
   onChanged: () => void;
@@ -183,7 +179,6 @@ function ArticlesPage() {
       await navigate({
         to: "/dashboard/articles/$id",
         params: { id },
-        search: { q: filters.q, status: filters.status, topic: filters.topic, page: filters.page },
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the draft.");
@@ -330,12 +325,6 @@ function ArticlesPage() {
                     <Link
                       to="/dashboard/articles/$id"
                       params={{ id: a.id }}
-                      search={{
-                        q: filters.q,
-                        status: filters.status,
-                        topic: filters.topic,
-                        page: filters.page,
-                      }}
                       className="block truncate font-medium text-foreground hover:text-terracotta-text"
                     >
                       {a.title}
