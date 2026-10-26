@@ -30,7 +30,7 @@ function numericWeight(el: HTMLElement): number {
 /** Build semantic nodes without interpreting pasted text as HTML. */
 function appendInline(doc: Document, parent: Node, text: string): void {
   const patterns =
-    /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|(?:https?:\/\/|mailto:)[^\s]+|\*\*([^*\n]+)\*\*|__([^_\n]+)__|(?<![\w*])\*([^*\n]+)\*(?![\w*])|(?<![\w_])_([^_\n]+)_(?![\w_])/gi;
+    /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|(?:https?:\/\/|mailto:)[^\s]+|\*\*([^*\n]+)\*\*|(?<![\w_])__([^_\n]+)__(?![\w_])|(?<![\w*])\*([^*\n]+)\*(?![\w*])|(?<![\w_])_([^_\n]+)_(?![\w_])/gi;
   let offset = 0;
   for (const match of text.matchAll(patterns)) {
     const index = match.index;
