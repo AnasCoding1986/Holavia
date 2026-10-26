@@ -279,7 +279,7 @@ export function ArticleEditor({
           HTMLAttributes: { rel: "noopener noreferrer" },
         },
       }),
-      Placeholder.configure({ placeholder: "Start writing — the draft saves itself." }),
+      Placeholder.configure({ placeholder: "Start writing, or paste from Google Docs…" }),
     ],
     content: content as Record<string, unknown>,
     editorProps: {
