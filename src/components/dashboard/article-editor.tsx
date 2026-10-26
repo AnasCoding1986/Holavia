@@ -1,8 +1,10 @@
 import Placeholder from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { closeHistory } from "@tiptap/pm/history";
 import {
   Bold,
+  Eraser,
   Italic,
   Link2,
   Link2Off,
@@ -26,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Json } from "@/integrations/supabase/types";
 import { normalizePastedHtml } from "@/lib/paste-normalize";
 import { cn } from "@/lib/utils";
@@ -246,6 +249,27 @@ function EditorToolbar({ editor }: { editor: Editor }) {
         <Redo2 className="h-5 w-5" aria-hidden="true" />
       </ToolbarButton>
       <LinkDialog editor={editor} open={linkOpen} onOpenChange={setLinkOpen} />
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Clean up formatting"
+              onClick={() => {
+                const html = normalizePastedHtml(editor.getHTML());
+                editor.view.dispatch(closeHistory(editor.state.tr));
+                editor.chain().focus().setContent(html).run();
+                editor.view.dispatch(closeHistory(editor.state.tr));
+              }}
+            >
+              <Eraser className="h-5 w-5" aria-hidden="true" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent className="text-sm">Clean up formatting</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </div>
   );
 }

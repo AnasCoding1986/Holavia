@@ -38,6 +38,7 @@ import {
 } from "@/lib/articles.functions";
 import { countWords, readingTimeMinutes } from "@/lib/reading-time";
 import { slugify } from "@/lib/slug";
+import { suggestExcerpt } from "@/lib/paste-normalize";
 
 export const Route = createFileRoute("/dashboard/articles/$id")({
   loader: async ({ params }) => {
@@ -381,12 +382,7 @@ function EditorPage() {
     markDirty();
   }
 
-  const excerptSuggestion = (() => {
-    const text = body.text.trim();
-    if (excerpt || !text) return null;
-    const cut = text.slice(0, 160);
-    return cut.length < text.length ? `${cut.slice(0, cut.lastIndexOf(" "))}…` : cut;
-  })();
+  const excerptSuggestion = excerpt ? null : suggestExcerpt(body.json);
 
   const topicName = topics.find((t) => t.id === topicId)?.name ?? "—";
   const words = countWords(body.text);

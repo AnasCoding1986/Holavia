@@ -1,8 +1,66 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizePastedHtml } from "@/lib/paste-normalize";
+import { normalizePastedHtml, suggestExcerpt } from "@/lib/paste-normalize";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import { closeHistory } from "@tiptap/pm/history";
 
 describe("normalizePastedHtml", () => {
+  it("converts a Google Docs HTML clipboard fixture, including styled blocks", () => {
+    const out = normalizePastedHtml(
+      '<b id="docs-internal-guid-123" style="font-weight:normal">' +
+      '<h2 dir="ltr"><span style="font-weight:700"># Title</span></h2>' +
+      '<p dir="ltr"><span style="font-weight:700">## 1. Section</span></p>' +
+      '<p dir="ltr"><span style="font-weight:400">- item</span></p>' +
+      '<p dir="ltr"><span style="font-weight:700">- [ ] task</span></p>' +
+      '<p dir="ltr"><span style="font-style:italic">☐ task</span></p>' +
+      '<p dir="ltr"><span style="font-weight:700">**bold**</span></p></b>',
+    );
+    const doc = new DOMParser().parseFromString(out, "text/html");
+    expect(doc.querySelectorAll("h2")).toHaveLength(2);
+    expect(doc.querySelector("h2")?.textContent).toBe("Title");
+    expect(doc.querySelectorAll("ul li")).toHaveLength(3);
+    expect(doc.querySelector("ul li strong")?.textContent).toBe("task");
+    expect(doc.querySelector("p strong")?.textContent).toBe("bold");
+    expect(out).not.toMatch(/#|- \[ \]|☐|\*\*/);
+  });
+
+  it("removes all supported task markers and converts headings with split marks", () => {
+    const out = normalizePastedHtml('<h3><strong>##</strong> Title</h3><p>☑ Done</p><p>✓ Done</p><p>1) First</p>');
+    expect(out).toContain('<h2><strong></strong> Title</h2>');
+    expect(out).toContain('<ul><li>Done</li><li>Done</li></ul>');
+    expect(out).toContain('<ol><li>First</li></ol>');
+    expect(out).not.toMatch(/##|☑|✓|1\)/);
+  });
+
+  it("cleans an existing TipTap document as one isolated undoable change", () => {
+    const editor = new Editor({ extensions: [StarterKit], content: '<p># Title</p><p>- item</p>' });
+    editor.commands.insertContentAt(editor.state.doc.content.size, '<p>Keep me</p>');
+    const before = editor.getHTML();
+    editor.view.dispatch(closeHistory(editor.state.tr));
+    editor.chain().setContent(normalizePastedHtml(before)).run();
+    editor.view.dispatch(closeHistory(editor.state.tr));
+    expect(editor.getHTML()).toContain('<h2>Title</h2>');
+    expect(editor.getHTML()).toContain('<ul><li><p>item</p></li></ul>');
+    expect(editor.commands.undo()).toBe(true);
+    expect(editor.getHTML()).toBe(before);
+    expect(editor.commands.redo()).toBe(true);
+    expect(editor.getHTML()).toContain('<h2>Title</h2>');
+    editor.destroy();
+  });
+
+  it("suggests only the first normal paragraph, excluding headings and lists", () => {
+    const text = (value: string) => [{ type: "text", text: value }];
+    expect(suggestExcerpt({ content: [
+      { type: "heading", content: text("# Title") },
+      { type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph", content: text("List") }] }] },
+      { type: "paragraph", content: text("## 1. Section") },
+      { type: "paragraph", content: text("- [ ] task") },
+      { type: "paragraph", content: text("A **gentle** [routine](https://example.com).") },
+      { type: "paragraph", content: text("Later paragraph") },
+    ] })).toBe("A gentle routine.");
+    expect(suggestExcerpt({ content: [{ type: "heading", content: text("Title") }] })).toBeNull();
+  });
   it("unwraps the Google Docs wrapper so the paste is not all bold", () => {
     const out = normalizePastedHtml(
       '<b style="font-weight:normal" id="docs-internal-guid-abc123">' +
