@@ -97,7 +97,7 @@ function RowActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <Link to="/dashboard/articles/$id" params={{ id: article.id }} search={filters}>
+          <Link to="/dashboard/articles/$id" params={{ id: article.id }}>
             Edit
           </Link>
         </DropdownMenuItem>
@@ -141,7 +141,7 @@ function RowActions({
 
 function ArticlesPage() {
   const filters = Route.useSearch();
-  const navigate = useNavigate({ from: "/dashboard/articles" });
+  const navigate = useNavigate({ from: "/dashboard/articles/" });
   const [qInput, setQInput] = useState(filters.q);
   const [creating, setCreating] = useState(false);
   const [preview, setPreview] = useState<ArticleRow | null>(null);
