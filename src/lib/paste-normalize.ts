@@ -57,49 +57,91 @@ function appendInline(doc: Document, parent: Node, text: string): void {
   parent.appendChild(doc.createTextNode(text.slice(offset)));
 }
 
+/** Remove only the marker, even when it spans several styled nodes. */
+function removePrefix(doc: Document, block: Element, length: number): void {
+  const walker = doc.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  while (length > 0 && walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    const count = Math.min(length, node.length);
+    node.deleteData(0, count);
+    length -= count;
+  }
+}
+
 function convertPlainParagraphs(doc: Document): void {
-  for (const p of Array.from(doc.body.querySelectorAll("p"))) {
-    // Real headings, lists, links and emphasis are already semantic. Leave
-    // them alone; only plain paragraphs (possibly separated by br) qualify.
-    if (p.closest("li, blockquote") || p.querySelector(":not(br)")) continue;
-    const lines = p.innerHTML.replace(/<br\s*\/?\s*>/gi, "\n");
-    const holder = doc.createElement("div");
-    holder.innerHTML = lines;
+  for (const original of Array.from(doc.body.querySelectorAll("p, h2, h3"))) {
     const fragment = doc.createDocumentFragment();
-    for (const raw of (holder.textContent ?? "").split(/\r?\n/)) {
-      const text = raw.trim();
-      if (!text) continue;
+    const lines: Element[] = [];
+    // Split hard line breaks without flattening real inline formatting.
+    let br = original.querySelector("br");
+    while (br) {
+      const range = doc.createRange();
+      range.selectNodeContents(original);
+      range.setEndBefore(br);
+      const line = doc.createElement(original.tagName.toLowerCase());
+      line.appendChild(range.extractContents());
+      br.remove();
+      lines.push(line);
+      br = original.querySelector("br");
+    }
+    lines.push(original.cloneNode(true) as Element);
+    for (const line of lines) {
+      const raw = line.textContent ?? "";
+      const text = raw.trimStart();
+      if (!text.trim()) continue;
       const heading = /^(#{1,})\s+(.+)$/.exec(text);
-      const task = /^(?:[-*•]\s+)?\[[ x]\]\s+(.*)$/i.exec(text);
+      const task = /^(?:(?:[-*•]\s+)?\[[ x]\]|[☐☑✓])\s+(.*)$/i.exec(text);
       const bullet = /^[-*•]\s+(.*)$/.exec(text);
       const ordered = /^(\d+)[.)]\s+(.*)$/.exec(text);
       const quote = /^>\s+(.*)$/.exec(text);
       let node: HTMLElement;
-      let body = text;
+      let prefix = 0;
       if (heading) {
         node = doc.createElement((heading[1]?.length ?? 0) <= 2 ? "h2" : "h3");
-        body = heading[2] ?? "";
+        prefix = heading[0].length - (heading[2]?.length ?? 0);
       } else if (task || bullet || ordered) {
         node = doc.createElement(ordered ? "ol" : "ul");
         const item = doc.createElement("li");
-        appendInline(doc, item, task?.[1] ?? bullet?.[1] ?? ordered?.[2] ?? "");
+        const match = task ?? bullet ?? ordered;
+        const body = task?.[1] ?? bullet?.[1] ?? ordered?.[2] ?? "";
+        removePrefix(doc, line, raw.length - text.length + (match?.[0].length ?? 0) - body.length);
+        while (line.firstChild) item.appendChild(line.firstChild);
+        if (original.closest("li")) {
+          const paragraph = doc.createElement("p");
+          while (item.firstChild) paragraph.appendChild(item.firstChild);
+          fragment.appendChild(paragraph);
+          continue;
+        }
         node.appendChild(item);
         fragment.appendChild(node);
         continue;
       } else if (quote) {
         node = doc.createElement("blockquote");
         const paragraph = doc.createElement("p");
-        appendInline(doc, paragraph, quote[1] ?? "");
+        removePrefix(doc, line, raw.length - text.length + 2);
+        while (line.firstChild) paragraph.appendChild(line.firstChild);
         node.appendChild(paragraph);
         fragment.appendChild(node);
         continue;
       } else {
-        node = doc.createElement("p");
+        node = doc.createElement(original.tagName.toLowerCase());
       }
-      appendInline(doc, node, body);
+      if (prefix) removePrefix(doc, line, raw.length - text.length + prefix);
+      while (line.firstChild) node.appendChild(line.firstChild);
       fragment.appendChild(node);
     }
-    p.replaceWith(fragment);
+    original.replaceWith(fragment);
+  }
+
+  // Preserve real marks and links while converting literal inline markers.
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  for (const text of nodes) {
+    if (text.parentElement?.closest("a")) continue;
+    const fragment = doc.createDocumentFragment();
+    appendInline(doc, fragment, text.data);
+    text.replaceWith(fragment);
   }
 
   // Merge adjacent lists of the same kind, ignoring clipboard whitespace.
@@ -195,4 +237,29 @@ export function normalizePastedHtml(html: string): string {
   convertPlainParagraphs(doc);
 
   return doc.body.innerHTML;
+}
+
+/** Browser-safe JSON excerpt: only normal top-level paragraphs qualify. */
+export function suggestExcerpt(json: Record<string, unknown>): string | null {
+  function textOf(value: unknown): string {
+    if (!value || typeof value !== "object") return "";
+    const node = value as Record<string, unknown>;
+    if (typeof node["text"] === "string") return node["text"];
+    return Array.isArray(node["content"]) ? node["content"].map(textOf).join("") : "";
+  }
+  if (!Array.isArray(json["content"])) return null;
+  for (const value of json["content"]) {
+    if (!value || typeof value !== "object" || value.type !== "paragraph") continue;
+    const text = textOf(value).trim();
+    if (!text || /^(?:#+\s|[-*•]\s|\d+[.)]\s|\[[ x]\]\s|[☐☑✓>]\s)/i.test(text)) continue;
+    const clean = text
+      .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:)[^\s)]+\)/gi, "$1")
+      .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, "$1$2")
+      .replace(/(?<!\w)\*([^*]+)\*(?!\w)|(?<!\w)_([^_]+)_(?!\w)/g, "$1$2");
+    if (clean.length <= 160) return clean;
+    const cut = clean.slice(0, 160);
+    const space = cut.lastIndexOf(" ");
+    return `${space > 0 ? cut.slice(0, space) : cut}…`;
+  }
+  return null;
 }
