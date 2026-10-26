@@ -244,11 +244,11 @@ export function suggestExcerpt(json: Record<string, unknown>): string | null {
   function textOf(value: unknown): string {
     if (!value || typeof value !== "object") return "";
     const node = value as Record<string, unknown>;
-    if (typeof node.text === "string") return node.text;
-    return Array.isArray(node.content) ? node.content.map(textOf).join("") : "";
+    if (typeof node["text"] === "string") return node["text"];
+    return Array.isArray(node["content"]) ? node["content"].map(textOf).join("") : "";
   }
-  if (!Array.isArray(json.content)) return null;
-  for (const value of json.content) {
+  if (!Array.isArray(json["content"])) return null;
+  for (const value of json["content"]) {
     if (!value || typeof value !== "object" || value.type !== "paragraph") continue;
     const text = textOf(value).trim();
     if (!text || /^(?:#+\s|[-*•]\s|\d+[.)]\s|\[[ x]\]\s|[☐☑✓>]\s)/i.test(text)) continue;
