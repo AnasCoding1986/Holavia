@@ -29,7 +29,8 @@ function numericWeight(el: HTMLElement): number {
 
 /** Build semantic nodes without interpreting pasted text as HTML. */
 function appendInline(doc: Document, parent: Node, text: string): void {
-  const patterns = /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|(?:https?:\/\/|mailto:)[^\s]+|\*\*([^*\n]+)\*\*|__([^_\n]+)__|(?<![\w*])\*([^*\n]+)\*(?![\w*])|(?<![\w_])_([^_\n]+)_(?![\w_])/gi;
+  const patterns =
+    /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|(?:https?:\/\/|mailto:)[^\s]+|\*\*([^*\n]+)\*\*|__([^_\n]+)__|(?<![\w*])\*([^*\n]+)\*(?![\w*])|(?<![\w_])_([^_\n]+)_(?![\w_])/gi;
   let offset = 0;
   for (const match of text.matchAll(patterns)) {
     const index = match.index;
@@ -61,7 +62,7 @@ function convertPlainParagraphs(doc: Document): void {
     // Real headings, lists, links and emphasis are already semantic. Leave
     // them alone; only plain paragraphs (possibly separated by br) qualify.
     if (p.closest("li, blockquote") || p.querySelector(":not(br)")) continue;
-    const lines = (p.innerHTML.replace(/<br\s*\/?\s*>/gi, "\n"));
+    const lines = p.innerHTML.replace(/<br\s*\/?\s*>/gi, "\n");
     const holder = doc.createElement("div");
     holder.innerHTML = lines;
     const fragment = doc.createDocumentFragment();
