@@ -34,4 +34,21 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("renders the articles list only at /dashboard/articles", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/dashboard/articles");
+
+    expect(matches.at(-1)?.routeId).toBe("/dashboard/articles/");
+  });
+
+  it("renders the editor — not the list — at /dashboard/articles/$id", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/dashboard/articles/some-draft-id");
+
+    expect(matches.at(-1)?.routeId).toBe("/dashboard/articles/$id");
+    expect(matches.map((m) => m.routeId)).not.toContain("/dashboard/articles/");
+  });
 });

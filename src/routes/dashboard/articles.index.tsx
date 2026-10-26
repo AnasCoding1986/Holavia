@@ -38,7 +38,7 @@ import {
 } from "@/lib/articles.functions";
 import type { ArticleRow, TopicRow } from "@/lib/dashboard-types";
 
-export const Route = createFileRoute("/dashboard/articles")({
+export const Route = createFileRoute("/dashboard/articles/")({
   validateSearch: (search) => ({
     q: typeof search["q"] === "string" ? search["q"] : "",
     status: typeof search["status"] === "string" ? search["status"] : "all",
@@ -57,17 +57,13 @@ function relativeTime(iso: string): string {
   return formatDistanceToNow(new Date(iso), { addSuffix: true });
 }
 
-type ArticleSearch = { q: string; status: string; topic: string; page: number };
-
 function RowActions({
   article,
-  filters,
   onPreview,
   onDelete,
   onChanged,
 }: {
   article: ArticleRow;
-  filters: ArticleSearch;
   onPreview: () => void;
   onDelete: () => void;
   onChanged: () => void;
@@ -97,7 +93,7 @@ function RowActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <Link to="/dashboard/articles/$id" params={{ id: article.id }} search={filters}>
+          <Link to="/dashboard/articles/$id" params={{ id: article.id }}>
             Edit
           </Link>
         </DropdownMenuItem>
@@ -141,7 +137,7 @@ function RowActions({
 
 function ArticlesPage() {
   const filters = Route.useSearch();
-  const navigate = useNavigate({ from: "/dashboard/articles" });
+  const navigate = useNavigate({ from: "/dashboard/articles/" });
   const [qInput, setQInput] = useState(filters.q);
   const [creating, setCreating] = useState(false);
   const [preview, setPreview] = useState<ArticleRow | null>(null);
@@ -183,7 +179,6 @@ function ArticlesPage() {
       await navigate({
         to: "/dashboard/articles/$id",
         params: { id },
-        search: { q: filters.q, status: filters.status, topic: filters.topic, page: filters.page },
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the draft.");
@@ -330,12 +325,6 @@ function ArticlesPage() {
                     <Link
                       to="/dashboard/articles/$id"
                       params={{ id: a.id }}
-                      search={{
-                        q: filters.q,
-                        status: filters.status,
-                        topic: filters.topic,
-                        page: filters.page,
-                      }}
                       className="block truncate font-medium text-foreground hover:text-terracotta-text"
                     >
                       {a.title}
@@ -361,7 +350,6 @@ function ArticlesPage() {
                   <td className="py-3 text-right">
                     <RowActions
                       article={a}
-                      filters={filters}
                       onPreview={() => setPreview(a)}
                       onDelete={() => setDeleteTarget(a)}
                       onChanged={() => void articlesQuery.refetch()}
@@ -380,19 +368,12 @@ function ArticlesPage() {
                   <Link
                     to="/dashboard/articles/$id"
                     params={{ id: a.id }}
-                    search={{
-                      q: filters.q,
-                      status: filters.status,
-                      topic: filters.topic,
-                      page: filters.page,
-                    }}
                     className="min-w-0 font-medium text-foreground"
                   >
                     <span className="block truncate">{a.title}</span>
                   </Link>
                   <RowActions
                     article={a}
-                    filters={filters}
                     onPreview={() => setPreview(a)}
                     onDelete={() => setDeleteTarget(a)}
                     onChanged={() => void articlesQuery.refetch()}
