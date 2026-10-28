@@ -22,3 +22,5 @@
 - sage is for backgrounds/chips/dividers only (never text on cream); terracotta text/links use terracotta-text (#96492E); small text never below 14px (text-sm).
 - Lucide icons use one stroke width (1.75) enforced by a .lucide rule in styles.css.
 - Rendered article HTML uses the .prose-article class in styles.css (reading width 65ch); reused by the public article page and editor preview.
+- Pictures are stored and referenced only as `/media/<yyyy>/<uuid>/<width>.webp` (src/lib/media.ts resolves them at render; `/media/$` redirects); never store a storage URL, so storage can move without rewriting content.
+- Article figure HTML is rebuilt on the server from the images table (src/lib/article-figures.ts) before sanitizing; browser img markup is never trusted.

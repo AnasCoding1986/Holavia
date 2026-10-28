@@ -34,3 +34,14 @@ Editor flows verified by typecheck/build/tests only — no owner session availab
 sandbox, so publish/autosave/restore were not exercised end to end.
 
 Next: Step 6 — pictures (uploads, alt text, cover images).
+
+# Step 6 — Pictures
+
+- [x] Migration: images.widths/bytes + owner-only storage rules (bucket made in Supabase dashboard)
+- [x] Browser processing (EXIF fix, metadata stripped, WebP 480/960/1600, no upscale), upload with retry
+- [x] /media/ resolver, /media/$ redirect, Picture component
+- [x] Pictures library: upload/drag-drop, grid, edit, usage-checked delete
+- [x] Editor: cover picker, inline figure node, server-built figure HTML, sanitizer allowlist
+- [x] Tests (49 passing)
+
+Not exercised end to end: real uploads need the owner signed in.
