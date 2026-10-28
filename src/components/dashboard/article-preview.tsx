@@ -1,7 +1,10 @@
 import { Monitor, Smartphone, X } from "lucide-react";
 import { useState } from "react";
 
+import { Picture } from "@/components/picture";
 import { Button } from "@/components/ui/button";
+import type { ImageRow } from "@/lib/dashboard-types";
+import { resolveMediaHtml } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,8 +17,10 @@ export function ArticlePreview({
   html,
   readingTime,
   date,
+  cover,
   onClose,
 }: {
+  cover?: ImageRow | null;
   title: string;
   topicName: string;
   html: string;
@@ -70,7 +75,22 @@ export function ArticlePreview({
           </p>
           <h1 className="mt-2 text-h2 text-foreground">{title || "Untitled"}</h1>
           {/* Sanitized server-side on save; here it is the owner's own draft. */}
-          <div className="prose-article mt-8" dangerouslySetInnerHTML={{ __html: html }} />
+          {cover ? (
+            <Picture
+              storagePath={cover.storage_path}
+              widths={cover.widths}
+              width={cover.width}
+              height={cover.height}
+              alt={cover.alt_text}
+              sizes={width === "phone" ? "390px" : "672px"}
+              priority
+              className="mt-6 w-full rounded-lg"
+            />
+          ) : null}
+          <div
+            className="prose-article mt-8"
+            dangerouslySetInnerHTML={{ __html: resolveMediaHtml(html) }}
+          />
         </div>
       </div>
     </div>

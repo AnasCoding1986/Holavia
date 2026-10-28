@@ -21,6 +21,7 @@ import { Route as DashboardPicturesRouteImport } from './routes/dashboard/pictur
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardStyleGuideRouteImport } from './routes/dashboard/style-guide'
 import { Route as DashboardTopicsRouteImport } from './routes/dashboard/topics'
+import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as DashboardArticlesIndexRouteImport } from './routes/dashboard/articles.index'
 import { Route as DashboardArticlesIdRouteImport } from './routes/dashboard/articles.$id'
 
@@ -84,6 +85,11 @@ const DashboardTopicsRoute = DashboardTopicsRouteImport.update({
   path: '/topics',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const MediaSplatRoute = MediaSplatRouteImport.update({
+  id: '/media/$',
+  path: '/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardArticlesIndexRoute = DashboardArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
+  '/media/$': typeof MediaSplatRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
   '/dashboard/articles/': typeof DashboardArticlesIndexRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
+  '/media/$': typeof MediaSplatRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
   '/dashboard/articles': typeof DashboardArticlesIndexRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
+  '/media/$': typeof MediaSplatRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
   '/dashboard/articles/': typeof DashboardArticlesIndexRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/style-guide'
     | '/dashboard/topics'
+    | '/media/$'
     | '/dashboard/'
     | '/dashboard/articles/$id'
     | '/dashboard/articles/'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/style-guide'
     | '/dashboard/topics'
+    | '/media/$'
     | '/dashboard'
     | '/dashboard/articles/$id'
     | '/dashboard/articles'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/style-guide'
     | '/dashboard/topics'
+    | '/media/$'
     | '/dashboard/'
     | '/dashboard/articles/$id'
     | '/dashboard/articles/'
@@ -198,6 +210,7 @@ export interface RootRouteChildren {
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  MediaSplatRoute: typeof MediaSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardTopicsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/media/$': {
+      id: '/media/$'
+      path: '/media/$'
+      fullPath: '/media/$'
+      preLoaderRoute: typeof MediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/articles/': {
       id: '/dashboard/articles/'
       path: '/articles'
@@ -338,6 +358,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  MediaSplatRoute: MediaSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

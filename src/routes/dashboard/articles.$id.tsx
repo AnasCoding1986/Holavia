@@ -7,6 +7,8 @@ import { toast } from "sonner";
 
 import { ArticleEditor, type EditorSnapshot } from "@/components/dashboard/article-editor";
 import { ArticlePreview } from "@/components/dashboard/article-preview";
+import { PicturePicker } from "@/components/dashboard/picture-picker";
+import { Picture } from "@/components/picture";
 import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +38,8 @@ import {
   setArticleStatusFn,
   updatePublishedFn,
 } from "@/lib/articles.functions";
+import type { ImageRow } from "@/lib/dashboard-types";
+import { getImageFn } from "@/lib/images.functions";
 import { countWords, readingTimeMinutes } from "@/lib/reading-time";
 import { slugify } from "@/lib/slug";
 import { suggestExcerpt } from "@/lib/paste-normalize";
@@ -46,7 +50,10 @@ export const Route = createFileRoute("/dashboard/articles/$id")({
       getArticleFn({ data: { id: params.id } }),
       listTopicsFn(),
     ]);
-    return { article, topics };
+    const cover = article.cover_image_id
+      ? await getImageFn({ data: { id: article.cover_image_id } })
+      : null;
+    return { article, topics, cover };
   },
   component: EditorPage,
 });
@@ -72,7 +79,7 @@ const SAVE_LABELS: Record<SaveState, string> = {
 };
 
 function EditorPage() {
-  const { article, topics } = Route.useLoaderData();
+  const { article, topics, cover: initialCover } = Route.useLoaderData();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState(article.title);
@@ -89,6 +96,8 @@ function EditorPage() {
     json: article.body_json as Record<string, unknown>,
     text: article.body_text,
   });
+  const [cover, setCover] = useState<ImageRow | null>(initialCover);
+  const [coverPickerOpen, setCoverPickerOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -105,8 +114,8 @@ function EditorPage() {
   // Refs so timers and blockers always see the latest values.
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
-  const stateRef = useRef({ title, slug, topicId, excerpt, body });
-  stateRef.current = { title, slug, topicId, excerpt, body };
+  const stateRef = useRef({ title, slug, topicId, excerpt, body, cover });
+  stateRef.current = { title, slug, topicId, excerpt, body, cover };
 
   const readLocal = useCallback((): LocalCopy | null => {
     try {
@@ -162,6 +171,7 @@ function EditorPage() {
           excerpt: s.excerpt || null,
           bodyJson: s.body.json,
           bodyHtml: s.body.html,
+          coverImageId: s.cover?.id ?? null,
         },
       });
       setSlug(row.slug);
@@ -196,7 +206,7 @@ function EditorPage() {
     }
     writeLocal(currentCopy());
     return undefined;
-  }, [dirty, isDraft, title, slug, topicId, excerpt, body, writeLocal, currentCopy]);
+  }, [dirty, isDraft, title, slug, topicId, excerpt, body, cover, writeLocal, currentCopy]);
 
   // Offer to restore a newer local safety copy.
   useEffect(() => {
@@ -305,6 +315,7 @@ function EditorPage() {
           excerpt: s.excerpt || null,
           bodyJson: s.body.json,
           bodyHtml: s.body.html,
+          coverImageId: s.cover?.id ?? null,
         },
       });
       setSlug(row.slug);
@@ -327,6 +338,7 @@ function EditorPage() {
     setSlugTouched(false);
     setTopicId(article.topic_id);
     setExcerpt(article.excerpt ?? "");
+    setCover(initialCover);
     setBody({
       html: article.body_html,
       json: article.body_json as Record<string, unknown>,
@@ -574,8 +586,54 @@ function EditorPage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="article-cover">Cover picture</Label>
-          <Input id="article-cover" value="Cover pictures arrive in the next step." disabled />
+          <Label id="cover-label">Cover picture</Label>
+          {cover ? (
+            <div className="space-y-2">
+              <Picture
+                storagePath={cover.storage_path}
+                widths={cover.widths}
+                width={cover.width}
+                height={cover.height}
+                alt={cover.alt_text}
+                sizes="(min-width: 768px) 640px, 100vw"
+                className="aspect-[16/9] w-full max-w-xl rounded-lg bg-muted object-cover"
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => setCoverPickerOpen(true)}>
+                  Change cover
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setCover(null);
+                    markDirty();
+                  }}
+                >
+                  Remove cover
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <Button
+                variant="outline"
+                aria-describedby="cover-label"
+                onClick={() => setCoverPickerOpen(true)}
+              >
+                Choose cover picture
+              </Button>
+            </div>
+          )}
+          <PicturePicker
+            open={coverPickerOpen}
+            onOpenChange={setCoverPickerOpen}
+            title="Choose a cover picture"
+            onSelect={(image) => {
+              setCover(image);
+              markDirty();
+            }}
+          />
         </div>
 
         <div className="space-y-2">
@@ -601,6 +659,7 @@ function EditorPage() {
             title={title}
             topicName={topicName}
             html={body.html}
+            cover={cover}
             readingTime={readingTimeMinutes(body.text)}
             date={
               publishedAt

@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import type { Database, Json } from "@/integrations/supabase/types";
+import { rebuildFigures, collectFigures, type FigureImage } from "@/lib/article-figures";
 import { readingTimeMinutes } from "@/lib/reading-time";
 import { requireOwner } from "@/lib/require-owner";
 import { articleTextFromHtml, sanitizeArticleHtml } from "@/lib/sanitize-article";
@@ -107,6 +108,7 @@ const saveInput = z.object({
   excerpt: z.string().max(200).nullable(),
   bodyJson: z.record(z.string(), z.unknown()),
   bodyHtml: z.string(),
+  coverImageId: z.string().uuid().nullable().default(null),
 });
 
 type SaveInput = z.infer<typeof saveInput>;
@@ -127,8 +129,22 @@ async function prepareWrite(
   body_html: string;
   body_text: string;
   reading_time_minutes: number;
+  cover_image_id: string | null;
 }> {
-  const cleanHtml = sanitizeArticleHtml(data.bodyHtml);
+  // Figures are rebuilt from the images table; the browser's img markup is ignored.
+  const ids = [...new Set(collectFigures(data.bodyJson).map((f) => f.imageId))].filter((id) =>
+    z.string().uuid().safeParse(id).success,
+  );
+  const images = new Map<string, FigureImage>();
+  if (ids.length) {
+    const { data: rows, error } = await supabase
+      .from("images")
+      .select("id, storage_path, widths, width, height, alt_text")
+      .in("id", ids);
+    if (error) throw new Error("Could not load the article's pictures.");
+    for (const row of rows ?? []) images.set(row.id, row);
+  }
+  const cleanHtml = sanitizeArticleHtml(rebuildFigures(data.bodyHtml, data.bodyJson, images));
   const bodyText = articleTextFromHtml(cleanHtml);
   const baseSlug = slugify(data.slug || data.title);
 
@@ -151,6 +167,7 @@ async function prepareWrite(
     body_html: cleanHtml,
     body_text: bodyText,
     reading_time_minutes: readingTimeMinutes(bodyText),
+    cover_image_id: data.coverImageId,
   };
 }
 
