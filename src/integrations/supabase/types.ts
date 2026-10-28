@@ -89,30 +89,36 @@ export type Database = {
       images: {
         Row: {
           alt_text: string
+          bytes: number | null
           caption: string | null
           created_at: string
           height: number | null
           id: string
           storage_path: string
           width: number | null
+          widths: number[]
         }
         Insert: {
           alt_text?: string
+          bytes?: number | null
           caption?: string | null
           created_at?: string
           height?: number | null
           id?: string
           storage_path: string
           width?: number | null
+          widths?: number[]
         }
         Update: {
           alt_text?: string
+          bytes?: number | null
           caption?: string | null
           created_at?: string
           height?: number | null
           id?: string
           storage_path?: string
           width?: number | null
+          widths?: number[]
         }
         Relationships: []
       }
