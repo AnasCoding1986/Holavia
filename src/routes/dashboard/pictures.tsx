@@ -71,7 +71,12 @@ function EditDialog({ image, onClose }: { image: ImageRow | null; onClose: () =>
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="edit-alt">Alt text</Label>
-            <Input id="edit-alt" value={alt} maxLength={300} onChange={(e) => setAlt(e.target.value)} />
+            <Input
+              id="edit-alt"
+              value={alt}
+              maxLength={300}
+              onChange={(e) => setAlt(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="edit-caption">Caption (optional)</Label>
@@ -113,7 +118,9 @@ function PicturesPage() {
     placeholderData: keepPreviousData,
   });
 
-  const totalPages = query.data ? Math.max(1, Math.ceil(query.data.total / query.data.pageSize)) : 1;
+  const totalPages = query.data
+    ? Math.max(1, Math.ceil(query.data.total / query.data.pageSize))
+    : 1;
 
   async function askDelete(image: ImageRow) {
     setChecking(image.id);

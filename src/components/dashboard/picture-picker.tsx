@@ -76,7 +76,9 @@ export function PicturePicker({
     }
   }
 
-  const totalPages = query.data ? Math.max(1, Math.ceil(query.data.total / query.data.pageSize)) : 1;
+  const totalPages = query.data
+    ? Math.max(1, Math.ceil(query.data.total / query.data.pageSize))
+    : 1;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

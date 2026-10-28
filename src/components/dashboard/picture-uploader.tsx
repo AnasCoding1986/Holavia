@@ -7,7 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import type { ImageRow } from "@/lib/dashboard-types";
-import { ACCEPT_ATTR, ImageProcessError, processImage, type ProcessedImage } from "@/lib/image-process";
+import {
+  ACCEPT_ATTR,
+  ImageProcessError,
+  processImage,
+  type ProcessedImage,
+} from "@/lib/image-process";
 import { createImageFn } from "@/lib/images.functions";
 import { formatBytes, IMAGES_BUCKET } from "@/lib/media";
 import { cn } from "@/lib/utils";
@@ -76,7 +81,6 @@ export function PictureUploader({
   useEffect(() => {
     if (initialFile) void handleFile(initialFile);
     // Only for the file the dialog opened with.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialFile]);
 
   async function upload(processed: ProcessedImage, previewUrl: string) {

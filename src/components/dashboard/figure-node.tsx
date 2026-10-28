@@ -1,7 +1,10 @@
 import {
   mergeAttributes,
   Node,
-  NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
+  NodeViewWrapper,
+  ReactNodeViewRenderer,
+  type ReactNodeViewProps,
+} from "@tiptap/react";
 import { Trash2 } from "lucide-react";
 
 import { Picture } from "@/components/picture";

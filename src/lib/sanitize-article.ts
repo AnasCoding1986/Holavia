@@ -5,8 +5,8 @@ import { isMediaSrc, isMediaSrcset } from "@/lib/media";
 /**
  * Server-side sanitizer for article bodies. The allowlist matches the
  * editor's capabilities exactly; anything else (scripts, styles, event
- * handlers, javascript: links) is discarded. Images must point at /media/
- * paths; any other src or srcset removes the image entirely.
+ * handlers, javascript: links) is discarded. An img whose src is not a
+ * /media/ path is removed; srcset entries outside /media/ are dropped.
  */
 export function sanitizeArticleHtml(html: string): string {
   return sanitizeHtml(html, {

@@ -132,8 +132,8 @@ async function prepareWrite(
   cover_image_id: string | null;
 }> {
   // Figures are rebuilt from the images table; the browser's img markup is ignored.
-  const ids = [...new Set(collectFigures(data.bodyJson).map((f) => f.imageId))].filter((id) =>
-    z.string().uuid().safeParse(id).success,
+  const ids = [...new Set(collectFigures(data.bodyJson).map((f) => f.imageId))].filter(
+    (id) => z.string().uuid().safeParse(id).success,
   );
   const images = new Map<string, FigureImage>();
   if (ids.length) {

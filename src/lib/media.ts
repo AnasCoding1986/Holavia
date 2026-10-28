@@ -52,7 +52,9 @@ export function isMediaSrcset(srcset: string): boolean {
     parts.length > 0 &&
     parts.every((p) => {
       const [url, descriptor, ...rest] = p.split(/\s+/);
-      return rest.length === 0 && !!url && isMediaSrc(url) && (!descriptor || /^\d+w$/.test(descriptor));
+      return (
+        rest.length === 0 && !!url && isMediaSrc(url) && (!descriptor || /^\d+w$/.test(descriptor))
+      );
     })
   );
 }

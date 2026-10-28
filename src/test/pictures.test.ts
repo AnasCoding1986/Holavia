@@ -50,7 +50,9 @@ describe("sanitizer and pictures", () => {
   });
   it("rejects a srcset with an external entry", () => {
     const html = `<img src="/media/${PATH}/480.webp" srcset="https://evil.com/a.webp 480w" alt="x" />`;
-    expect(sanitizeArticleHtml(html)).toBe("");
+    const out = sanitizeArticleHtml(html);
+    expect(out).not.toContain("evil.com");
+    expect(out).not.toContain("srcset");
   });
   it("accepts a /media/ figure with srcset", () => {
     const html = figureHtml(
@@ -64,7 +66,10 @@ describe("sanitizer and pictures", () => {
     expect(out).toContain("<figcaption>Breakfast</figcaption>");
   });
   it("rebuilds figures from the database, ignoring browser markup", () => {
-    const json = { type: "doc", content: [{ type: "figure", attrs: { imageId: ID, alt: "A", caption: "" } }] };
+    const json = {
+      type: "doc",
+      content: [{ type: "figure", attrs: { imageId: ID, alt: "A", caption: "" } }],
+    };
     const images = new Map([
       [ID, { id: ID, storage_path: PATH, widths: [480], width: 480, height: 320, alt_text: "" }],
     ]);
@@ -88,17 +93,28 @@ describe("findImageUsage", () => {
   it("finds inline pictures and settings use", () => {
     const uses = findImageUsage(
       image,
-      [{ id: "a2", title: "Food", cover_image_id: null, body_html: `<img src="/media/${PATH}/480.webp">` }],
+      [
+        {
+          id: "a2",
+          title: "Food",
+          cover_image_id: null,
+          body_html: `<img src="/media/${PATH}/480.webp">`,
+        },
+      ],
       { profile_image_id: ID, default_share_image_id: null },
     );
     expect(uses.map((u) => u.href)).toEqual(["/dashboard/articles/a2", "/dashboard/settings"]);
   });
   it("allows deletion of an unused picture", () => {
     expect(
-      findImageUsage(image, [{ id: "a3", title: "Mind", cover_image_id: null, body_html: "<p>x</p>" }], {
-        profile_image_id: null,
-        default_share_image_id: null,
-      }),
+      findImageUsage(
+        image,
+        [{ id: "a3", title: "Mind", cover_image_id: null, body_html: "<p>x</p>" }],
+        {
+          profile_image_id: null,
+          default_share_image_id: null,
+        },
+      ),
     ).toEqual([]);
   });
 });

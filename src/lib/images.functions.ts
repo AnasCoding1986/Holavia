@@ -10,7 +10,8 @@ import { requireOwner } from "@/lib/require-owner";
 
 export const IMAGES_PAGE_SIZE = 24;
 
-const IMAGE_COLUMNS = "id, storage_path, alt_text, caption, width, height, widths, bytes, created_at";
+const IMAGE_COLUMNS =
+  "id, storage_path, alt_text, caption, width, height, widths, bytes, created_at";
 
 /** Every function is guarded by requireOwner; RLS stays the real protection. */
 
@@ -19,7 +20,11 @@ export const listImagesFn = createServerFn({ method: "GET" })
   .inputValidator(z.object({ page: z.number().int().min(1).default(1) }))
   .handler(async ({ context, data }) => {
     const from = (data.page - 1) * IMAGES_PAGE_SIZE;
-    const { data: rows, count, error } = await context.supabase
+    const {
+      data: rows,
+      count,
+      error,
+    } = await context.supabase
       .from("images")
       .select(IMAGE_COLUMNS, { count: "exact" })
       .order("created_at", { ascending: false })
@@ -49,7 +54,11 @@ const createInput = z
     width: z.number().int().min(1).max(1600),
     height: z.number().int().min(1).max(20000),
     widths: z.array(z.number().int().min(1).max(1600)).min(1).max(VARIANT_WIDTHS.length),
-    bytes: z.number().int().min(1).max(3 * 3 * 1024 * 1024),
+    bytes: z
+      .number()
+      .int()
+      .min(1)
+      .max(3 * 3 * 1024 * 1024),
     altText: text(300),
     caption: text(300),
   })
@@ -113,7 +122,8 @@ async function usageOf(supabase: SupabaseClient<Database>, id: string) {
       .eq("id", 1)
       .maybeSingle(),
   ]);
-  if (articles.error || settings.error) throw new Error("Could not check where the picture is used.");
+  if (articles.error || settings.error)
+    throw new Error("Could not check where the picture is used.");
   return { image, uses: findImageUsage(image, articles.data ?? [], settings.data) };
 }
 
