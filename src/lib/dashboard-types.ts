@@ -16,3 +16,16 @@ export type ArticleRow = Pick<
 >;
 
 export type TopicRow = Tables<"topics">;
+
+export type ImageRow = Pick<
+  Tables<"images">,
+  | "id"
+  | "storage_path"
+  | "alt_text"
+  | "caption"
+  | "width"
+  | "height"
+  | "widths"
+  | "bytes"
+  | "created_at"
+>;

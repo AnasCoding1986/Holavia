@@ -5,6 +5,7 @@ import { closeHistory } from "@tiptap/pm/history";
 import {
   Bold,
   Eraser,
+  ImagePlus,
   Italic,
   Link2,
   Link2Off,
@@ -17,6 +18,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Figure } from "@/components/dashboard/figure-node";
+import { PicturePicker } from "@/components/dashboard/picture-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -149,6 +152,7 @@ function LinkDialog({
 
 function EditorToolbar({ editor }: { editor: Editor }) {
   const [linkOpen, setLinkOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -234,6 +238,32 @@ function EditorToolbar({ editor }: { editor: Editor }) {
       >
         <Link2Off className="h-5 w-5" aria-hidden="true" />
       </ToolbarButton>
+      <ToolbarButton label="Insert picture" onClick={() => setPickerOpen(true)}>
+        <ImagePlus className="h-5 w-5" aria-hidden="true" />
+      </ToolbarButton>
+      <PicturePicker
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        title="Insert a picture"
+        onSelect={(image) => {
+          editor
+            .chain()
+            .focus()
+            .insertContent({
+              type: "figure",
+              attrs: {
+                imageId: image.id,
+                storagePath: image.storage_path,
+                widths: image.widths,
+                width: image.width,
+                height: image.height,
+                alt: image.alt_text,
+                caption: image.caption ?? "",
+              },
+            })
+            .run();
+        }}
+      />
       <ToolbarButton
         label="Undo (Ctrl+Z)"
         disabled={!state.canUndo}
@@ -303,6 +333,7 @@ export function ArticleEditor({
           HTMLAttributes: { rel: "noopener noreferrer" },
         },
       }),
+      Figure,
       Placeholder.configure({ placeholder: "Start writing, or paste from Google Docs…" }),
     ],
     content: content as Record<string, unknown>,
