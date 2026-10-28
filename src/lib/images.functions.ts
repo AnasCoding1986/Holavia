@@ -1,5 +1,8 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+
+import type { Database } from "@/integrations/supabase/types";
 
 import { findImageUsage } from "@/lib/image-usage";
 import { IMAGES_BUCKET, STORAGE_PATH_RE, VARIANT_WIDTHS } from "@/lib/media";
@@ -92,9 +95,7 @@ export const updateImageFn = createServerFn({ method: "POST" })
     return row;
   });
 
-type Ctx = { supabase: Parameters<Parameters<typeof listImagesFn.handler>[0]>[0]["context"]["supabase"] };
-
-async function usageOf(supabase: Ctx["supabase"], id: string) {
+async function usageOf(supabase: SupabaseClient<Database>, id: string) {
   const { data: image, error } = await supabase
     .from("images")
     .select("id, storage_path, widths")
