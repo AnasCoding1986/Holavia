@@ -58,7 +58,7 @@ export function PicturePicker({
     onOpenChange(false);
   }
 
-  async function useSelected() {
+  async function confirmSelected() {
     if (!selected) return;
     if (selected.alt_text.trim()) return choose(selected);
     if (!alt.trim()) return;
@@ -179,7 +179,7 @@ export function PicturePicker({
                 <Button
                   loading={saving}
                   disabled={!selected.alt_text.trim() && !alt.trim()}
-                  onClick={() => void useSelected()}
+                  onClick={() => void confirmSelected()}
                 >
                   Use this picture
                 </Button>
