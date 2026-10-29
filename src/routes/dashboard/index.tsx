@@ -1,3 +1,4 @@
+import { dashboardHead } from "@/lib/dashboard-head";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
@@ -7,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { overviewStatsFn } from "@/lib/articles.functions";
 
 export const Route = createFileRoute("/dashboard/")({
+  head: () => dashboardHead("Overview"),
   component: Overview,
 });
 

@@ -1,3 +1,4 @@
+import { dashboardHead } from "@/lib/dashboard-head";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ImageIcon, Pencil, Trash2, Upload } from "lucide-react";
@@ -26,7 +27,7 @@ import { deleteImageFn, imageUsageFn, listImagesFn, updateImageFn } from "@/lib/
 import { formatBytes } from "@/lib/media";
 
 export const Route = createFileRoute("/dashboard/pictures")({
-  head: () => ({ meta: [{ title: "Pictures · Holavia dashboard" }] }),
+  head: () => dashboardHead("Pictures"),
   component: PicturesPage,
 });
 

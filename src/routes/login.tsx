@@ -20,6 +20,8 @@ export const Route = createFileRoute("/login")({
       { title: "Owner login — Holavia" },
       { name: "description", content: "Private sign-in for the Holavia owner." },
       { name: "robots", content: "noindex, nofollow" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Owner login — Holavia" },
       { property: "og:description", content: "Private sign-in for the Holavia owner." },
     ],

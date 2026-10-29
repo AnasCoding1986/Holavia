@@ -45,3 +45,15 @@ Next: Step 6 — pictures (uploads, alt text, cover images).
 - [x] Tests (49 passing)
 
 Not exercised end to end: real uploads need the owner signed in.
+
+# Dashboard QA fixes
+
+- [ ] Apply content-only article timestamp SQL after owner review approval (SQL prepared)
+- [x] Remove standalone pasted breaks and add regression test
+- [x] Fix editor feature action, dirty-state preservation, and preview focus/Escape
+- [x] Confirm list unpublish and show immediate new-article skeleton
+- [x] Add individual dashboard titles and mobile drawer logo
+- [x] Run regression tests and inspect preview/build signals (56 tests passed; build OK)
+
+Authenticated end-to-end verification remains unavailable for the external Supabase project;
+interaction regressions use mocked owner article data, not a real owner session.

@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { formatDistanceToNow } from "date-fns";
 import { FileText, MoreHorizontal, Plus, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ArticlePreview } from "@/components/dashboard/article-preview";
+import { ArticleEditorSkeleton } from "@/components/dashboard/article-editor-skeleton";
 import { EmptyState } from "@/components/empty-state";
 import { StatusChip } from "@/components/status-chip";
 import { TopicChip } from "@/components/topic-chip";
@@ -37,8 +39,10 @@ import {
   setArticleStatusFn,
 } from "@/lib/articles.functions";
 import type { ArticleRow, TopicRow } from "@/lib/dashboard-types";
+import { dashboardHead } from "@/lib/dashboard-head";
 
 export const Route = createFileRoute("/dashboard/articles/")({
+  head: () => dashboardHead("Articles"),
   validateSearch: (search) => ({
     q: typeof search["q"] === "string" ? search["q"] : "",
     status: typeof search["status"] === "string" ? search["status"] : "all",
@@ -61,14 +65,17 @@ function RowActions({
   article,
   onPreview,
   onDelete,
+  onUnpublish,
   onChanged,
 }: {
   article: ArticleRow;
   onPreview: () => void;
   onDelete: () => void;
+  onUnpublish: () => void;
   onChanged: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const setFeaturedAction = useServerFn(setArticleFeaturedFn);
   const published = article.status === "published";
 
   async function run(action: () => Promise<unknown>, message: string) {
@@ -101,13 +108,15 @@ function RowActions({
         <DropdownMenuItem
           disabled={busy}
           onSelect={() =>
-            run(
-              () =>
-                setArticleStatusFn({
-                  data: { id: article.id, status: published ? "draft" : "published" },
-                }),
-              published ? "Article unpublished." : "Published.",
-            )
+            published
+              ? onUnpublish()
+              : run(
+                  () =>
+                    setArticleStatusFn({
+                      data: { id: article.id, status: published ? "draft" : "published" },
+                    }),
+                  published ? "Article unpublished." : "Published.",
+                )
           }
         >
           {published ? "Unpublish" : "Publish"}
@@ -117,8 +126,7 @@ function RowActions({
             disabled={busy}
             onSelect={() =>
               run(
-                () =>
-                  setArticleFeaturedFn({ data: { id: article.id, featured: !article.featured } }),
+                () => setFeaturedAction({ data: { id: article.id, featured: !article.featured } }),
                 article.featured ? "No longer featured." : "Featured.",
               )
             }
@@ -143,6 +151,8 @@ function ArticlesPage() {
   const [preview, setPreview] = useState<ArticleRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ArticleRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [unpublishTarget, setUnpublishTarget] = useState<ArticleRow | null>(null);
+  const [unpublishing, setUnpublishing] = useState(false);
 
   const topicsQuery = useQuery({ queryKey: ["topics"], queryFn: () => listTopicsFn() });
   const topics: TopicRow[] = topicsQuery.data ?? [];
@@ -200,6 +210,23 @@ function ArticlesPage() {
       setDeleting(false);
     }
   }
+
+  async function confirmUnpublish() {
+    if (!unpublishTarget) return;
+    setUnpublishing(true);
+    try {
+      await setArticleStatusFn({ data: { id: unpublishTarget.id, status: "draft" } });
+      setUnpublishTarget(null);
+      toast.success("Article unpublished.");
+      await articlesQuery.refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not unpublish the article.");
+    } finally {
+      setUnpublishing(false);
+    }
+  }
+
+  if (creating) return <ArticleEditorSkeleton />;
 
   return (
     <div className="max-w-5xl">
@@ -352,6 +379,7 @@ function ArticlesPage() {
                       article={a}
                       onPreview={() => setPreview(a)}
                       onDelete={() => setDeleteTarget(a)}
+                      onUnpublish={() => setUnpublishTarget(a)}
                       onChanged={() => void articlesQuery.refetch()}
                     />
                   </td>
@@ -376,6 +404,7 @@ function ArticlesPage() {
                     article={a}
                     onPreview={() => setPreview(a)}
                     onDelete={() => setDeleteTarget(a)}
+                    onUnpublish={() => setUnpublishTarget(a)}
                     onChanged={() => void articlesQuery.refetch()}
                   />
                 </div>
@@ -419,6 +448,26 @@ function ArticlesPage() {
           </nav>
         </>
       )}
+
+      <Dialog
+        open={unpublishTarget !== null}
+        onOpenChange={(open) => !open && setUnpublishTarget(null)}
+      >
+        <DialogContent>
+          <DialogTitle>Unpublish this article?</DialogTitle>
+          <p className="text-muted-foreground">
+            It will leave the public site and become a draft again.
+          </p>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setUnpublishTarget(null)}>
+              Cancel
+            </Button>
+            <Button loading={unpublishing} onClick={() => void confirmUnpublish()}>
+              Unpublish
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>

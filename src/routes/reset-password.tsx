@@ -16,6 +16,8 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Reset password — Holavia" },
       { name: "description", content: "Reset the Holavia owner password." },
       { name: "robots", content: "noindex, nofollow" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Reset password — Holavia" },
       { property: "og:description", content: "Reset the Holavia owner password." },
     ],

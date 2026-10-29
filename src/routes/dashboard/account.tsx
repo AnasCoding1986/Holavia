@@ -1,3 +1,4 @@
+import { dashboardHead } from "@/lib/dashboard-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
@@ -9,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 const MIN_LENGTH = 10;
 
 export const Route = createFileRoute("/dashboard/account")({
+  head: () => dashboardHead("Account"),
   component: AccountPage,
 });
 

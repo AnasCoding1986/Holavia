@@ -228,7 +228,12 @@ export function normalizePastedHtml(html: string): string {
     node.data = node.data.replace(/\u00A0/g, " ");
   }
 
-  // 6. Drop empty spacer paragraphs.
+  // 6. A break outside a text block is a Docs spacer, not an inline hard break.
+  for (const br of Array.from(doc.body.querySelectorAll("br"))) {
+    if (!br.closest("p, h2, h3, li, blockquote")) br.remove();
+  }
+
+  // Drop empty spacer paragraphs, including paragraphs containing only breaks.
   for (const p of Array.from(doc.body.querySelectorAll("p"))) {
     if (!p.textContent?.trim()) p.remove();
   }
