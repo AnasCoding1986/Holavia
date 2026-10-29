@@ -4,14 +4,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const fixtures = vi.hoisted(() => ({
   article: {
-    id: "11111111-1111-4111-8111-111111111111", title: "Sleep notes", slug: "sleep-notes",
-    topic_id: "22222222-2222-4222-8222-222222222222", excerpt: "Rest gently.",
-    status: "published", featured: false, published_at: "2026-10-01T00:00:00Z",
-    updated_at: "2026-10-01T00:00:00Z", body_html: "<p>Original</p>",
-    body_json: { type: "doc", content: [] }, body_text: "Original", reading_time_minutes: 1,
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "Sleep notes",
+    slug: "sleep-notes",
+    topic_id: "22222222-2222-4222-8222-222222222222",
+    excerpt: "Rest gently.",
+    status: "published",
+    featured: false,
+    published_at: "2026-10-01T00:00:00Z",
+    updated_at: "2026-10-01T00:00:00Z",
+    body_html: "<p>Original</p>",
+    body_json: { type: "doc", content: [] },
+    body_text: "Original",
+    reading_time_minutes: 1,
   },
   blocker: { status: "idle", reset: vi.fn(), proceed: vi.fn() },
-  navigate: vi.fn(), feature: vi.fn(), status: vi.fn(), save: vi.fn(), create: vi.fn(),
+  navigate: vi.fn(),
+  feature: vi.fn(),
+  status: vi.fn(),
+  save: vi.fn(),
+  create: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -26,9 +38,14 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/articles.functions", () => ({
-  getArticleFn: vi.fn(), listTopicsFn: async () => [], deleteArticleFn: vi.fn(),
-  setArticleFeaturedFn: fixtures.feature, setArticleStatusFn: fixtures.status,
-  saveDraftFn: fixtures.save, updatePublishedFn: vi.fn(), createDraftFn: fixtures.create,
+  getArticleFn: vi.fn(),
+  listTopicsFn: async () => [],
+  deleteArticleFn: vi.fn(),
+  setArticleFeaturedFn: fixtures.feature,
+  setArticleStatusFn: fixtures.status,
+  saveDraftFn: fixtures.save,
+  updatePublishedFn: vi.fn(),
+  createDraftFn: fixtures.create,
   listArticlesFn: async () => ({ rows: [fixtures.article], total: 1, pageSize: 20 }),
 }));
 vi.mock("@/lib/images.functions", () => ({ getImageFn: vi.fn() }));
@@ -46,7 +63,11 @@ function showEditor() {
 function showList() {
   const Component = listRoute.options.component;
   if (typeof Component !== "function") throw new Error("List component missing");
-  return render(<QueryClientProvider client={new QueryClient()}><Component /></QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Component />
+    </QueryClientProvider>,
+  );
 }
 
 afterEach(cleanup);
@@ -64,9 +85,17 @@ describe("dashboard QA interactions", () => {
   it("editor Feature and Unfeature use the same action with opposite values", async () => {
     showEditor();
     fireEvent.click(screen.getByRole("button", { name: /^Feature$/ }));
-    await waitFor(() => expect(fixtures.feature).toHaveBeenCalledWith({ data: { id: fixtures.article.id, featured: true } }));
+    await waitFor(() =>
+      expect(fixtures.feature).toHaveBeenCalledWith({
+        data: { id: fixtures.article.id, featured: true },
+      }),
+    );
     fireEvent.click(await screen.findByRole("button", { name: "Unfeature" }));
-    await waitFor(() => expect(fixtures.feature).toHaveBeenLastCalledWith({ data: { id: fixtures.article.id, featured: false } }));
+    await waitFor(() =>
+      expect(fixtures.feature).toHaveBeenLastCalledWith({
+        data: { id: fixtures.article.id, featured: false },
+      }),
+    );
   });
 
   it("cancelling a leave warning preserves unpublished edits", () => {
@@ -97,13 +126,20 @@ describe("dashboard QA interactions", () => {
   it("an older draft save cannot mark newer edits saved", async () => {
     fixtures.article.status = "draft";
     let complete: ((row: { slug: string; updated_at: string }) => void) | undefined;
-    fixtures.save.mockImplementation(() => new Promise((resolve) => { complete = resolve; }));
+    fixtures.save.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve;
+        }),
+    );
     showEditor();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "First edit" } });
     await waitFor(() => expect(fixtures.save).toHaveBeenCalled(), { timeout: 2500 });
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Newer edit" } });
     complete?.({ slug: "first-edit", updated_at: "2026-10-29T00:00:00Z" });
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Unpublished changes"));
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Unpublished changes"),
+    );
     expect(screen.getByLabelText("Title")).toHaveValue("Newer edit");
   });
 
@@ -127,6 +163,10 @@ describe("dashboard QA interactions", () => {
     fireEvent.pointerDown(actions, { button: 0, ctrlKey: false, pointerType: "mouse" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Unpublish" }));
     fireEvent.click(screen.getByRole("button", { name: "Unpublish" }));
-    await waitFor(() => expect(fixtures.status).toHaveBeenCalledWith({ data: { id: fixtures.article.id, status: "draft" } }));
+    await waitFor(() =>
+      expect(fixtures.status).toHaveBeenCalledWith({
+        data: { id: fixtures.article.id, status: "draft" },
+      }),
+    );
   });
 });
