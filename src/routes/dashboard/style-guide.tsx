@@ -1,3 +1,4 @@
+import { dashboardHead } from "@/lib/dashboard-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { MoonStar } from "lucide-react";
 import { useState } from "react";
@@ -23,9 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/dashboard/style-guide")({
-  head: () => ({
-    meta: [{ title: "Style guide — Holavia" }, { name: "robots", content: "noindex, nofollow" }],
-  }),
+  head: () => dashboardHead("Style guide"),
   component: StyleGuide,
 });
 

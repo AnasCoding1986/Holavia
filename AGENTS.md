@@ -24,3 +24,5 @@
 - Rendered article HTML uses the .prose-article class in styles.css (reading width 65ch); reused by the public article page and editor preview.
 - Pictures are stored and referenced only as `/media/<yyyy>/<uuid>/<width>.webp` (src/lib/media.ts resolves them at render; `/media/$` redirects); never store a storage URL, so storage can move without rewriting content.
 - Article figure HTML is rebuilt on the server from the images table (src/lib/article-figures.ts) before sanitizing; browser img markup is never trusted.
+- Dashboard leaf routes use dashboardHead for unique private-page metadata, and editor transitions share ArticleEditorSkeleton so creating and loading never look stalled.
+- Draft save completion may clear dirty state only when its captured edit revision still matches, so edits made during a request cannot be marked saved.

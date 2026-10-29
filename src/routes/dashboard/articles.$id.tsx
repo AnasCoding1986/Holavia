@@ -270,7 +270,9 @@ function EditorPage() {
 
   useEffect(() => {
     if (!previewOpen) return;
-    previewPanelRef.current?.querySelector<HTMLButtonElement>('button[aria-label="Close preview"]')?.focus();
+    previewPanelRef.current
+      ?.querySelector<HTMLButtonElement>('button[aria-label="Close preview"]')
+      ?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -471,7 +473,12 @@ function EditorPage() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
-          <Button ref={previewButtonRef} variant="outline" size="sm" onClick={() => setPreviewOpen(true)}>
+          <Button
+            ref={previewButtonRef}
+            variant="outline"
+            size="sm"
+            onClick={() => setPreviewOpen(true)}
+          >
             <Eye className="h-4 w-4" aria-hidden="true" />
             Preview
           </Button>
@@ -699,7 +706,12 @@ function EditorPage() {
 
       {/* Preview panel: overlay on phones, side panel on wide screens */}
       {previewOpen ? (
-        <div ref={previewPanelRef} role="dialog" aria-label="Article preview" className="fixed inset-0 z-40 bg-background p-4 lg:inset-y-0 lg:left-auto lg:w-[480px] lg:border-l lg:border-border">
+        <div
+          ref={previewPanelRef}
+          role="dialog"
+          aria-label="Article preview"
+          className="fixed inset-0 z-40 bg-background p-4 lg:inset-y-0 lg:left-auto lg:w-[480px] lg:border-l lg:border-border"
+        >
           <ArticlePreview
             title={title}
             topicName={topicName}

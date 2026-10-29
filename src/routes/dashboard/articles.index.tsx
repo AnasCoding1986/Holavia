@@ -108,13 +108,15 @@ function RowActions({
         <DropdownMenuItem
           disabled={busy}
           onSelect={() =>
-            published ? onUnpublish() : run(
-              () =>
-                setArticleStatusFn({
-                  data: { id: article.id, status: published ? "draft" : "published" },
-                }),
-              published ? "Article unpublished." : "Published.",
-            )
+            published
+              ? onUnpublish()
+              : run(
+                  () =>
+                    setArticleStatusFn({
+                      data: { id: article.id, status: published ? "draft" : "published" },
+                    }),
+                  published ? "Article unpublished." : "Published.",
+                )
           }
         >
           {published ? "Unpublish" : "Publish"}
@@ -124,8 +126,7 @@ function RowActions({
             disabled={busy}
             onSelect={() =>
               run(
-                () =>
-                  setFeaturedAction({ data: { id: article.id, featured: !article.featured } }),
+                () => setFeaturedAction({ data: { id: article.id, featured: !article.featured } }),
                 article.featured ? "No longer featured." : "Featured.",
               )
             }
@@ -448,13 +449,22 @@ function ArticlesPage() {
         </>
       )}
 
-      <Dialog open={unpublishTarget !== null} onOpenChange={(open) => !open && setUnpublishTarget(null)}>
+      <Dialog
+        open={unpublishTarget !== null}
+        onOpenChange={(open) => !open && setUnpublishTarget(null)}
+      >
         <DialogContent>
           <DialogTitle>Unpublish this article?</DialogTitle>
-          <p className="text-muted-foreground">It will leave the public site and become a draft again.</p>
+          <p className="text-muted-foreground">
+            It will leave the public site and become a draft again.
+          </p>
           <div className="mt-4 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setUnpublishTarget(null)}>Cancel</Button>
-            <Button loading={unpublishing} onClick={() => void confirmUnpublish()}>Unpublish</Button>
+            <Button variant="ghost" onClick={() => setUnpublishTarget(null)}>
+              Cancel
+            </Button>
+            <Button loading={unpublishing} onClick={() => void confirmUnpublish()}>
+              Unpublish
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
