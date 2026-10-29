@@ -45,3 +45,12 @@ Next: Step 6 — pictures (uploads, alt text, cover images).
 - [x] Tests (49 passing)
 
 Not exercised end to end: real uploads need the owner signed in.
+
+# Dashboard QA fixes
+
+- [ ] Prepare content-only article timestamp SQL; apply only after review approval
+- [ ] Remove standalone pasted breaks and add regression test
+- [ ] Fix editor feature action, dirty-state preservation, and preview focus/Escape
+- [ ] Confirm list unpublish and show immediate new-article skeleton
+- [ ] Add individual dashboard titles and mobile drawer logo
+- [ ] Run regression tests and inspect preview/build signals
