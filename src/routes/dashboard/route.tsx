@@ -88,8 +88,9 @@ function DashboardLayout() {
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="flex w-72 flex-col gap-6">
-            <SheetTitle>Holavia</SheetTitle>
+          <SheetContent side="left" className="flex w-72 flex-col gap-6 bg-background">
+            <SheetTitle className="sr-only">Holavia dashboard</SheetTitle>
+            <Logo size="sm" />
             <NavLinks onNavigate={() => setOpen(false)} />
             <div className="mt-auto">{logOutButton}</div>
           </SheetContent>

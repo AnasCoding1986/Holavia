@@ -6,6 +6,18 @@ import StarterKit from "@tiptap/starter-kit";
 import { closeHistory } from "@tiptap/pm/history";
 
 describe("normalizePastedHtml", () => {
+  it("removes Docs standalone breaks and break-only paragraphs before TipTap parses them", () => {
+    const html = normalizePastedHtml(
+      '<b id="docs-internal-guid-spacers"><p>First</p><br><br>' +
+        '<p><br><br></p><p>&nbsp;<br></p><p>Second</p><br></b>',
+    );
+    const editor = new Editor({ extensions: [StarterKit], content: html });
+    expect(editor.getJSON().content).toEqual([
+      { type: "paragraph", content: [{ type: "text", text: "First" }] },
+      { type: "paragraph", content: [{ type: "text", text: "Second" }] },
+    ]);
+    editor.destroy();
+  });
   it("converts a Google Docs HTML clipboard fixture, including styled blocks", () => {
     const out = normalizePastedHtml(
       '<b id="docs-internal-guid-123" style="font-weight:normal">' +

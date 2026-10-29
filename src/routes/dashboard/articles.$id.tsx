@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useBlocker, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 
 import type { Json } from "@/integrations/supabase/types";
 import { ArrowLeft, Eye, Star, Trash2 } from "lucide-react";
@@ -6,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ArticleEditor, type EditorSnapshot } from "@/components/dashboard/article-editor";
+import { ArticleEditorSkeleton } from "@/components/dashboard/article-editor-skeleton";
 import { ArticlePreview } from "@/components/dashboard/article-preview";
 import { PicturePicker } from "@/components/dashboard/picture-picker";
 import { Picture } from "@/components/picture";
@@ -43,8 +45,12 @@ import { getImageFn } from "@/lib/images.functions";
 import { countWords, readingTimeMinutes } from "@/lib/reading-time";
 import { slugify } from "@/lib/slug";
 import { suggestExcerpt } from "@/lib/paste-normalize";
+import { dashboardHead } from "@/lib/dashboard-head";
 
 export const Route = createFileRoute("/dashboard/articles/$id")({
+  head: () => dashboardHead("Edit article"),
+  pendingComponent: ArticleEditorSkeleton,
+  pendingMs: 0,
   loader: async ({ params }) => {
     const [article, topics] = await Promise.all([
       getArticleFn({ data: { id: params.id } }),
@@ -81,6 +87,11 @@ const SAVE_LABELS: Record<SaveState, string> = {
 function EditorPage() {
   const { article, topics, cover: initialCover } = Route.useLoaderData();
   const navigate = useNavigate();
+  const setFeaturedAction = useServerFn(setArticleFeaturedFn);
+  const previewButtonRef = useRef<HTMLButtonElement>(null);
+  const previewPanelRef = useRef<HTMLDivElement>(null);
+  const editRevisionRef = useRef(0);
+  const saveInFlightRef = useRef(false);
 
   const [title, setTitle] = useState(article.title);
   const [slug, setSlug] = useState(article.slug);
@@ -159,6 +170,9 @@ function EditorPage() {
   }, []);
 
   const saveDraft = useCallback(async () => {
+    if (saveInFlightRef.current) return;
+    saveInFlightRef.current = true;
+    const revision = editRevisionRef.current;
     const s = stateRef.current;
     setSaveState("saving");
     try {
@@ -174,17 +188,27 @@ function EditorPage() {
           coverImageId: s.cover?.id ?? null,
         },
       });
-      setSlug(row.slug);
       setServerUpdatedAt(row.updated_at);
-      setDirty(false);
-      setSaveState("saved");
-      clearLocal();
+      if (revision === editRevisionRef.current) {
+        setSlug(row.slug);
+        dirtyRef.current = false;
+        setDirty(false);
+        setSaveState("saved");
+        clearLocal();
+      } else {
+        setSaveState("unsaved");
+        window.setTimeout(() => {
+          if (dirtyRef.current) void saveDraftRef.current();
+        }, 1500);
+      }
     } catch {
       writeLocal(currentCopy());
       setSaveState(navigator.onLine ? "error" : "offline");
       window.setTimeout(() => {
         if (dirtyRef.current) void saveDraftRef.current();
       }, 5000);
+    } finally {
+      saveInFlightRef.current = false;
     }
   }, [article.id, clearLocal, currentCopy, writeLocal]);
 
@@ -193,6 +217,8 @@ function EditorPage() {
 
   // Mark dirty and route to the right saving behaviour.
   function markDirty() {
+    editRevisionRef.current += 1;
+    dirtyRef.current = true;
     setDirty(true);
     setSaveState("unsaved");
   }
@@ -236,6 +262,24 @@ function EditorPage() {
     shouldBlockFn: () => dirtyRef.current,
     withResolver: true,
   });
+
+  const closePreview = useCallback(() => {
+    setPreviewOpen(false);
+    previewButtonRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    previewPanelRef.current?.querySelector<HTMLButtonElement>('button[aria-label="Close preview"]')?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePreview();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [previewOpen, closePreview]);
 
   function onTitleChange(value: string) {
     setTitle(value);
@@ -353,8 +397,9 @@ function EditorPage() {
   async function toggleFeatured() {
     setBusy(true);
     try {
-      await setArticleFeaturedFn({ data: { id: article.id, featured: !featured } });
-      setFeatured(!featured);
+      const nextFeatured = !featured;
+      await setFeaturedAction({ data: { id: article.id, featured: nextFeatured } });
+      setFeatured(nextFeatured);
       toast.success(featured ? "No longer featured." : "Featured.");
     } catch (error) {
       toast.error(
@@ -422,11 +467,11 @@ function EditorPage() {
             </span>
           ) : null}
           <p className="truncate text-sm text-muted-foreground" role="status" aria-live="polite">
-            {SAVE_LABELS[saveState]}
+            {SAVE_LABELS[dirty && saveState === "saved" ? "unsaved" : saveState]}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => setPreviewOpen(true)}>
+          <Button ref={previewButtonRef} variant="outline" size="sm" onClick={() => setPreviewOpen(true)}>
             <Eye className="h-4 w-4" aria-hidden="true" />
             Preview
           </Button>
@@ -466,7 +511,7 @@ function EditorPage() {
                 variant="outline"
                 size="sm"
                 aria-pressed={featured}
-                loading={busy}
+                disabled={busy}
                 onClick={() => void toggleFeatured()}
               >
                 <Star
@@ -654,7 +699,7 @@ function EditorPage() {
 
       {/* Preview panel: overlay on phones, side panel on wide screens */}
       {previewOpen ? (
-        <div className="fixed inset-0 z-40 bg-background p-4 lg:inset-y-0 lg:left-auto lg:w-[480px] lg:border-l lg:border-border">
+        <div ref={previewPanelRef} role="dialog" aria-label="Article preview" className="fixed inset-0 z-40 bg-background p-4 lg:inset-y-0 lg:left-auto lg:w-[480px] lg:border-l lg:border-border">
           <ArticlePreview
             title={title}
             topicName={topicName}
@@ -670,7 +715,7 @@ function EditorPage() {
                   })
                 : "Not published yet"
             }
-            onClose={() => setPreviewOpen(false)}
+            onClose={closePreview}
           />
         </div>
       ) : null}
