@@ -155,12 +155,12 @@ describe("dashboard QA interactions", () => {
     showList();
     const actions = (await screen.findAllByRole("button", { name: "Article actions" }))[0];
     if (!actions) throw new Error("Article actions missing");
-    fireEvent.pointerDown(actions, { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.keyDown(actions, { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Unpublish" }));
     expect(fixtures.status).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(fixtures.status).not.toHaveBeenCalled();
-    fireEvent.pointerDown(actions, { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.keyDown(actions, { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Unpublish" }));
     fireEvent.click(screen.getByRole("button", { name: "Unpublish" }));
     await waitFor(() =>
