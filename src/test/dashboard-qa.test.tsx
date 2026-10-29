@@ -63,7 +63,7 @@ beforeEach(() => {
 describe("dashboard QA interactions", () => {
   it("editor Feature and Unfeature use the same action with opposite values", async () => {
     showEditor();
-    fireEvent.click(screen.getByRole("button", { name: "Feature", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Feature$/ }));
     await waitFor(() => expect(fixtures.feature).toHaveBeenCalledWith({ data: { id: fixtures.article.id, featured: true } }));
     fireEvent.click(await screen.findByRole("button", { name: "Unfeature" }));
     await waitFor(() => expect(fixtures.feature).toHaveBeenLastCalledWith({ data: { id: fixtures.article.id, featured: false } }));
@@ -71,20 +71,22 @@ describe("dashboard QA interactions", () => {
 
   it("cancelling a leave warning preserves unpublished edits", () => {
     const view = showEditor();
+    const Component = editorRoute.options.component;
+    if (typeof Component !== "function") throw new Error("Editor component missing");
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Edited title" } });
     fixtures.blocker.status = "blocked";
-    view.rerender(<editorRoute.options.component />);
+    view.rerender(<Component />);
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(fixtures.blocker.reset).toHaveBeenCalled();
     fixtures.blocker.status = "idle";
-    view.rerender(<editorRoute.options.component />);
+    view.rerender(<Component />);
     expect(screen.getByLabelText("Title")).toHaveValue("Edited title");
     expect(screen.getByRole("status")).toHaveTextContent("Unpublished changes");
   });
 
   it("Escape closes the editor preview and returns focus", () => {
     showEditor();
-    const previewButton = screen.getByRole("button", { name: "Preview", exact: true });
+    const previewButton = screen.getByRole("button", { name: /^Preview$/ });
     fireEvent.click(previewButton);
     expect(screen.getByRole("dialog", { name: "Article preview" })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
@@ -111,5 +113,20 @@ describe("dashboard QA interactions", () => {
     fireEvent.click(screen.getByRole("button", { name: "New article" }));
     expect(screen.getByRole("status", { name: "Loading article editor" })).toBeInTheDocument();
     expect(fixtures.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("list unpublish does nothing until confirmation and cancellation keeps it published", async () => {
+    showList();
+    const actions = (await screen.findAllByRole("button", { name: "Article actions" }))[0];
+    if (!actions) throw new Error("Article actions missing");
+    fireEvent.pointerDown(actions, { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Unpublish" }));
+    expect(fixtures.status).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(fixtures.status).not.toHaveBeenCalled();
+    fireEvent.pointerDown(actions, { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Unpublish" }));
+    fireEvent.click(screen.getByRole("button", { name: "Unpublish" }));
+    await waitFor(() => expect(fixtures.status).toHaveBeenCalledWith({ data: { id: fixtures.article.id, status: "draft" } }));
   });
 });
