@@ -13,7 +13,10 @@
 - Every dashboard server function uses `requireOwner` (src/lib/require-owner.ts): it validates the bearer session and has_role owner server-side, so UI checks are never the only gate.
 - `/dashboard` is a client-only (`ssr: false`) layout whose beforeLoad checks session + owner role; the session lives in browser storage, which SSR cannot read.
 - Never import `client.server` (enforced by ESLint): the app must not use the service-role key.
-- The index redirects to the existing login page until a public home page is requested, so the preview never serves the template loading placeholder.
+- Public leaf loaders prime TanStack Query through anonymous public server functions; the root wraps only reader paths in the reader shell, keeping dashboard presentation unchanged.
+- Public data helpers live in public-data.server.ts and are dynamically imported inside RPC handlers so the anonymous client and sanitizer stay server-only.
+- Cache only allowlisted successful public HTML without Set-Cookie; never cache authentication, dashboard, RPC or error responses.
+- Search uses the existing English websearch index for matching and application title/excerpt relevance before pagination because no ranking RPC exists and schema changes are forbidden.
 - Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
 
 ## Design system (Step 4)

@@ -7,13 +7,17 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useLocation,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import sourceSansWoff2 from "@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { ReaderShell } from "@/components/public/reader-shell";
+import { ReaderPending } from "@/components/public/reader-common";
+import { isReaderPath } from "@/lib/public-path";
 
 function NotFoundComponent() {
   return (
@@ -132,11 +136,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { pathname } = useLocation();
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {isReaderPath(pathname) ? <Suspense fallback={<ReaderPending />}><ReaderShell><Outlet /></ReaderShell></Suspense> : <Outlet />}
       <Toaster />
     </QueryClientProvider>
   );
