@@ -48,7 +48,7 @@ Not exercised end to end: real uploads need the owner signed in.
 
 # Dashboard QA fixes
 
-- [ ] Apply content-only article timestamp SQL after owner review approval (SQL prepared)
+- [x] Apply approved content-only article timestamp SQL
 - [x] Remove standalone pasted breaks and add regression test
 - [x] Fix editor feature action, dirty-state preservation, and preview focus/Escape
 - [x] Confirm list unpublish and show immediate new-article skeleton
@@ -57,3 +57,10 @@ Not exercised end to end: real uploads need the owner signed in.
 
 Authenticated end-to-end verification remains unavailable for the external Supabase project;
 interaction regressions use mocked owner article data, not a real owner session.
+
+# Public reader site
+
+- [ ] Anonymous published-only data readers and public response caching
+- [ ] Shared reader header/footer and public pages, articles, topics and search
+- [ ] Draft privacy, fallback, date and pagination tests
+- [ ] Verify real public reading flows, mobile layout, cache and bundle isolation
