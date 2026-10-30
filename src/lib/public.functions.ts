@@ -30,7 +30,11 @@ export const publicReaderFn = createServerFn({ method: "GET" })
       case "articles":
         return { kind: "articles" as const, list: await api.readList(client, { page }) };
       case "article":
-        return { kind: "article" as const, origin: new URL(getRequest().url).origin, ...(await api.readArticle(client, data.slug)) };
+        return {
+          kind: "article" as const,
+          origin: new URL(getRequest().url).origin,
+          ...(await api.readArticle(client, data.slug)),
+        };
       case "topics":
         return { kind: "topics" as const, topics: await api.readTopicCounts(client) };
       case "topic":
