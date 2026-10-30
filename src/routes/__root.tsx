@@ -141,7 +141,15 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {isReaderPath(pathname) ? <Suspense fallback={<ReaderPending />}><ReaderShell><Outlet /></ReaderShell></Suspense> : <Outlet />}
+      {isReaderPath(pathname) ? (
+        <Suspense fallback={<ReaderPending />}>
+          <ReaderShell>
+            <Outlet />
+          </ReaderShell>
+        </Suspense>
+      ) : (
+        <Outlet />
+      )}
       <Toaster />
     </QueryClientProvider>
   );

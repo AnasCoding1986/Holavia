@@ -11,11 +11,18 @@ export const Route = createFileRoute("/")({
     await context.queryClient.ensureQueryData(settingsQuery);
     return context.queryClient.ensureQueryData(readerQuery("home", deps));
   },
-  head: () => publicHead("Holavia — Food, sleep, mind and movement", "Calm, practical notes on food, sleep, mind and movement."),
+  head: () =>
+    publicHead(
+      "Holavia — Food, sleep, mind and movement",
+      "Calm, practical notes on food, sleep, mind and movement.",
+    ),
   component: HomePage,
   pendingMs: 0,
   pendingComponent: ReaderPending,
   errorComponent: ReaderError,
   notFoundComponent: ReaderNotFound,
 });
-function HomePage() { const { page } = Route.useSearch(); return <ReaderHome page={page} />; }
+function HomePage() {
+  const { page } = Route.useSearch();
+  return <ReaderHome page={page} />;
+}
