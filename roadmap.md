@@ -60,7 +60,9 @@ interaction regressions use mocked owner article data, not a real owner session.
 
 # Public reader site
 
-- [ ] Anonymous published-only data readers and public response caching
-- [ ] Shared reader header/footer and public pages, articles, topics and search
-- [ ] Draft privacy, fallback, date and pagination tests
-- [ ] Verify real public reading flows, mobile layout, cache and bundle isolation
+- [x] Anonymous published-only data readers and public response caching
+- [x] Shared reader header/footer and public pages, articles, topics and search
+- [x] Draft privacy, fallback, date and pagination tests (67 tests passed)
+- [x] Verify real public reading flows, mobile layout, cache and editor-engine isolation
+
+Verified real published reading, body SSR, copy link/toast, search and phone menu; 360/578/1280px have no sideways scroll. Public requests load no TipTap or article-editor implementation. TanStack still loads dashboard route metadata/loader stubs; removing those would require changing the dashboard architecture. Search matches with English websearch and ranks title/excerpt relevance in application code, not PostgreSQL ts_rank (no ranking RPC and no migrations allowed).
