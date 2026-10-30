@@ -81,7 +81,7 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                 </Button>
               </SheetTrigger>
               <SheetContent className="p-8 [&>button]:min-h-11 [&>button]:min-w-11">
-                <SheetTitle>
+                <SheetTitle className="pr-8 [&>img]:max-w-full [&>img]:h-auto">
                   <Logo size="md" />
                   <span className="sr-only">Holavia menu</span>
                 </SheetTitle>

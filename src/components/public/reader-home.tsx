@@ -12,7 +12,7 @@ export function ReaderHome({ page }: { page: number }) {
   return (
     <>
       <section className="border-b border-border">
-        <div className="relative mx-auto max-w-6xl overflow-hidden px-4 py-12 sm:px-8 md:py-16">
+        <div className="relative mx-auto max-w-6xl overflow-hidden px-4 py-8 sm:px-8 md:py-16">
           <p className="text-sm font-medium uppercase text-terracotta-text">
             Food · Sleep · Mind · Movement
           </p>
@@ -34,7 +34,7 @@ export function ReaderHome({ page }: { page: number }) {
             viewBox="0 0 200 140"
             role="img"
             aria-label="A small branch of leaves"
-            className="mt-8 h-24 w-48 md:absolute md:bottom-8 md:right-8 md:mt-0 md:h-32 md:w-64"
+            className="mt-4 h-16 w-32 md:absolute md:bottom-8 md:right-8 md:mt-0 md:h-32 md:w-64"
           >
             <path d="M30 125 Q100 95 164 24" className="fill-none stroke-primary" strokeWidth="2" />
             <path d="M65 107 Q34 62 71 54 Q103 71 65 107Z" className="fill-sage" />

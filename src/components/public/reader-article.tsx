@@ -12,11 +12,12 @@ import { ReaderGrid } from "./reader-common";
 
 export function ReaderArticle({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(readerQuery("article", { slug }));
-  const [url, setUrl] = useState("");
+  const [browserUrl, setUrl] = useState("");
   useEffect(() => {
     setUrl(window.location.origin + `/articles/${encodeURIComponent(slug)}`);
   }, [slug]);
   if (data.kind !== "article") return null;
+  const url = browserUrl || `${data.origin}/articles/${encodeURIComponent(slug)}`;
   const { article } = data;
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">

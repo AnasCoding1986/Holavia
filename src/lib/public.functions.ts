@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getRequest } from "@tanstack/react-start/server";
 import { safePage } from "@/lib/public-types";
 
 // Imports remain inside handlers: the browser receives only RPC stubs, never database or sanitizer code.
@@ -29,7 +30,7 @@ export const publicReaderFn = createServerFn({ method: "GET" })
       case "articles":
         return { kind: "articles" as const, list: await api.readList(client, { page }) };
       case "article":
-        return { kind: "article" as const, ...(await api.readArticle(client, data.slug)) };
+        return { kind: "article" as const, origin: new URL(getRequest().url).origin, ...(await api.readArticle(client, data.slug)) };
       case "topics":
         return { kind: "topics" as const, topics: await api.readTopicCounts(client) };
       case "topic":
