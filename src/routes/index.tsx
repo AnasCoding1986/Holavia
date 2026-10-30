@@ -5,7 +5,9 @@ import { readerQuery, settingsQuery } from "@/lib/public-query";
 import { publicHead, safePage } from "@/lib/public-types";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({ page: safePage(search.page) }),
+  validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({
+    page: safePage(search.page),
+  }),
   search: { middlewares: [stripSearchParams({ page: 1 })] },
   loaderDeps: ({ search }) => ({ page: search.page }),
   loader: async ({ context, deps }) => {

@@ -126,7 +126,11 @@ export async function readHome(client: Client, page: number) {
   const featured = data ? ((await cards(client, [data]))[0] ?? null) : null;
   return {
     featured,
-    latest: await readList(client, { page, pageSize: 9, ...(featured ? { excludeId: featured.id } : {}) }),
+    latest: await readList(client, {
+      page,
+      pageSize: 9,
+      ...(featured ? { excludeId: featured.id } : {}),
+    }),
   };
 }
 export async function readArticle(client: Client, slug: string) {
