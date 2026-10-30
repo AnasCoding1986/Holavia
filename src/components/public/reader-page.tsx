@@ -1,0 +1,17 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Picture } from "@/components/picture";
+import { readerQuery, settingsQuery } from "@/lib/public-query";
+import { resolveMediaHtml } from "@/lib/media";
+import { socialLinks } from "@/lib/public-types";
+
+export function ReaderPage({ slug }: { slug: string }) {
+  const { data } = useSuspenseQuery(readerQuery("page", { slug }));
+  const { data: settings } = useSuspenseQuery(settingsQuery);
+  if (data.kind !== "page") return null;
+  const links = socialLinks(settings.social_links);
+  return <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8"><h1 className="text-h1">{data.title}</h1>
+    {slug === "about" && settings.profile && <div className="mt-8 aspect-[4/3] overflow-hidden rounded-lg"><Picture {...settings.profile} storagePath={settings.profile.storage_path} alt={settings.profile.alt_text} priority className="h-full w-full object-cover" /></div>}
+    {data.body_html.replace(/<[^>]*>/g, "").trim() || data.body_html.includes("<img") ? <div className="prose-article mt-8 break-words" dangerouslySetInnerHTML={{ __html: resolveMediaHtml(data.body_html) }} /> : <p className="mt-8 text-muted-foreground">This page is being written. Please check back soon.</p>}
+    {slug === "contact" && <address className="mt-8 border-t border-border pt-8 not-italic">{settings.contact_email && <a className="inline-flex min-h-11 items-center break-all text-terracotta-text underline" href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>}{links.length > 0 && <div className="mt-4 flex flex-wrap gap-6">{links.map(({ label, url }) => <a key={url} className="inline-flex min-h-11 items-center capitalize text-terracotta-text underline" href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}</div>}</address>}
+  </div>;
+}
