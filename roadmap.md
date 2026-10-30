@@ -48,7 +48,7 @@ Not exercised end to end: real uploads need the owner signed in.
 
 # Dashboard QA fixes
 
-- [ ] Apply content-only article timestamp SQL after owner review approval (SQL prepared)
+- [x] Apply approved content-only article timestamp SQL
 - [x] Remove standalone pasted breaks and add regression test
 - [x] Fix editor feature action, dirty-state preservation, and preview focus/Escape
 - [x] Confirm list unpublish and show immediate new-article skeleton
@@ -57,3 +57,12 @@ Not exercised end to end: real uploads need the owner signed in.
 
 Authenticated end-to-end verification remains unavailable for the external Supabase project;
 interaction regressions use mocked owner article data, not a real owner session.
+
+# Public reader site
+
+- [x] Anonymous published-only data readers and public response caching
+- [x] Shared reader header/footer and public pages, articles, topics and search
+- [x] Draft privacy, fallback, date and pagination tests (67 tests passed)
+- [x] Verify real public reading flows, mobile layout, cache and editor-engine isolation
+
+Verified real published reading, body SSR, copy link/toast, search and phone menu; 360/578/1280px have no sideways scroll. Public requests load no TipTap or article-editor implementation. TanStack still loads dashboard route metadata/loader stubs; removing those would require changing the dashboard architecture. Search matches with English websearch and ranks title/excerpt relevance in application code, not PostgreSQL ts_rank (no ranking RPC and no migrations allowed).

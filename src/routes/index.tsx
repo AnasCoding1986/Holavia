@@ -1,19 +1,31 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
+import { ReaderHome } from "@/components/public/reader-home";
+import { ReaderError, ReaderNotFound, ReaderPending } from "@/components/public/reader-common";
+import { readerQuery, settingsQuery } from "@/lib/public-query";
+import { publicHead, safePage } from "@/lib/public-types";
 
-// Until the public home page is implemented, open the existing owner login
-// rather than displaying the template's Lovable loading-screen image.
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Holavia — Food, sleep, mind and movement" },
-      { name: "description", content: "Unhurried health notes on food, sleep, mind and movement from Holavia." },
-      { property: "og:title", content: "Holavia — Food, sleep, mind and movement" },
-      { property: "og:description", content: "Unhurried health notes on food, sleep, mind and movement from Holavia." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+  validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({
+    page: safePage(search.page),
   }),
-  beforeLoad: () => {
-    throw redirect({ to: "/login", replace: true });
+  search: { middlewares: [stripSearchParams({ page: 1 })] },
+  loaderDeps: ({ search }) => ({ page: search.page }),
+  loader: async ({ context, deps }) => {
+    await context.queryClient.ensureQueryData(settingsQuery);
+    return context.queryClient.ensureQueryData(readerQuery("home", deps));
   },
+  head: () =>
+    publicHead(
+      "Holavia — Food, sleep, mind and movement",
+      "Calm, practical notes on food, sleep, mind and movement.",
+    ),
+  component: HomePage,
+  pendingMs: 0,
+  pendingComponent: ReaderPending,
+  errorComponent: ReaderError,
+  notFoundComponent: ReaderNotFound,
 });
+function HomePage() {
+  const { page } = Route.useSearch();
+  return <ReaderHome page={page} />;
+}
