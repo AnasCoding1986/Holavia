@@ -47,7 +47,6 @@ async function cards(client: Client, rows: PublicCard[]) {
   const missing = rows.filter((row) => !row.excerpt?.trim());
   const excerpts = new Map<string, string>();
   if (missing.length) {
-    // PostgREST JSON-path text projection requests only a 160-character slice.
     // body_text is fetched solely for fallback excerpts and never returned to the browser.
     const { data, error } = await client
       .from("articles")
@@ -127,7 +126,7 @@ export async function readHome(client: Client, page: number) {
   const featured = data ? ((await cards(client, [data]))[0] ?? null) : null;
   return {
     featured,
-    latest: await readList(client, { page, pageSize: 9, excludeId: featured?.id }),
+    latest: await readList(client, { page, pageSize: 9, ...(featured ? { excludeId: featured.id } : {}) }),
   };
 }
 export async function readArticle(client: Client, slug: string) {

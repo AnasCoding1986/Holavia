@@ -1,12 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
 import { ReaderList } from "@/components/public/reader-list";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
 import { publicHead, safePage } from "@/lib/public-types";
 export const Route = createFileRoute("/articles/")({
-  validateSearch: (search) => ({ page: safePage(search["page"]) }),
+  validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({ page: safePage(search.page) }),
+  search: { middlewares: [stripSearchParams({ page: 1 })] },
   loaderDeps: ({ search }) => ({ page: search.page }),
-  loader: async ({ context, deps, params }) => {
+  loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData(settingsQuery);
     return context.queryClient.ensureQueryData(readerQuery("articles", deps));
   },

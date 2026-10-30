@@ -109,7 +109,7 @@ export function ReaderPagination({
   list: PublicList;
   to: "/" | "/articles" | "/topics/$slug" | "/search";
   slug?: string;
-  q?: string;
+  q?: string | undefined;
   loadMore?: boolean;
 }) {
   const pages = Math.ceil(list.total / list.pageSize);
