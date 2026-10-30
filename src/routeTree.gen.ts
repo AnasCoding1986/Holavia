@@ -10,9 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as HealthNoteRouteImport } from './routes/health-note'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as ArticlesIndexRouteImport } from './routes/articles.index'
+import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardAccountRouteImport } from './routes/dashboard/account'
 import { Route as DashboardBackupRouteImport } from './routes/dashboard/backup'
@@ -22,6 +29,8 @@ import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settin
 import { Route as DashboardStyleGuideRouteImport } from './routes/dashboard/style-guide'
 import { Route as DashboardTopicsRouteImport } from './routes/dashboard/topics'
 import { Route as MediaSplatRouteImport } from './routes/media.$'
+import { Route as TopicsIndexRouteImport } from './routes/topics.index'
+import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as DashboardArticlesIndexRouteImport } from './routes/dashboard/articles.index'
 import { Route as DashboardArticlesIdRouteImport } from './routes/dashboard/articles.$id'
 
@@ -30,9 +39,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthNoteRoute = HealthNoteRouteImport.update({
+  id: '/health-note',
+  path: '/health-note',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -40,9 +64,29 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
+  id: '/articles/',
+  path: '/articles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
+  id: '/articles/$slug',
+  path: '/articles/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -90,6 +134,16 @@ const MediaSplatRoute = MediaSplatRouteImport.update({
   path: '/media/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TopicsIndexRoute = TopicsIndexRouteImport.update({
+  id: '/topics/',
+  path: '/topics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopicsSlugRoute = TopicsSlugRouteImport.update({
+  id: '/topics/$slug',
+  path: '/topics/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardArticlesIndexRoute = DashboardArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
@@ -104,8 +158,14 @@ const DashboardArticlesIdRoute = DashboardArticlesIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
+  '/health-note': typeof HealthNoteRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/backup': typeof DashboardBackupRoute
   '/dashboard/pages': typeof DashboardPagesRoute
@@ -114,14 +174,23 @@ export interface FileRoutesByFullPath {
   '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/media/$': typeof MediaSplatRoute
+  '/topics/$slug': typeof TopicsSlugRoute
+  '/articles/': typeof ArticlesIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/topics/': typeof TopicsIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
   '/dashboard/articles/': typeof DashboardArticlesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
+  '/health-note': typeof HealthNoteRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/backup': typeof DashboardBackupRoute
   '/dashboard/pages': typeof DashboardPagesRoute
@@ -130,7 +199,10 @@ export interface FileRoutesByTo {
   '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/media/$': typeof MediaSplatRoute
+  '/topics/$slug': typeof TopicsSlugRoute
+  '/articles': typeof ArticlesIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/topics': typeof TopicsIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
   '/dashboard/articles': typeof DashboardArticlesIndexRoute
 }
@@ -138,8 +210,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
+  '/health-note': typeof HealthNoteRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
   '/dashboard/account': typeof DashboardAccountRoute
   '/dashboard/backup': typeof DashboardBackupRoute
   '/dashboard/pages': typeof DashboardPagesRoute
@@ -148,7 +226,10 @@ export interface FileRoutesById {
   '/dashboard/style-guide': typeof DashboardStyleGuideRoute
   '/dashboard/topics': typeof DashboardTopicsRoute
   '/media/$': typeof MediaSplatRoute
+  '/topics/$slug': typeof TopicsSlugRoute
+  '/articles/': typeof ArticlesIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/topics/': typeof TopicsIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
   '/dashboard/articles/': typeof DashboardArticlesIndexRoute
 }
@@ -157,8 +238,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/about'
+    | '/contact'
+    | '/health-note'
     | '/login'
+    | '/privacy'
     | '/reset-password'
+    | '/search'
+    | '/articles/$slug'
     | '/dashboard/account'
     | '/dashboard/backup'
     | '/dashboard/pages'
@@ -167,14 +254,23 @@ export interface FileRouteTypes {
     | '/dashboard/style-guide'
     | '/dashboard/topics'
     | '/media/$'
+    | '/topics/$slug'
+    | '/articles/'
     | '/dashboard/'
+    | '/topics/'
     | '/dashboard/articles/$id'
     | '/dashboard/articles/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/contact'
+    | '/health-note'
     | '/login'
+    | '/privacy'
     | '/reset-password'
+    | '/search'
+    | '/articles/$slug'
     | '/dashboard/account'
     | '/dashboard/backup'
     | '/dashboard/pages'
@@ -183,15 +279,24 @@ export interface FileRouteTypes {
     | '/dashboard/style-guide'
     | '/dashboard/topics'
     | '/media/$'
+    | '/topics/$slug'
+    | '/articles'
     | '/dashboard'
+    | '/topics'
     | '/dashboard/articles/$id'
     | '/dashboard/articles'
   id:
     | '__root__'
     | '/'
     | '/dashboard'
+    | '/about'
+    | '/contact'
+    | '/health-note'
     | '/login'
+    | '/privacy'
     | '/reset-password'
+    | '/search'
+    | '/articles/$slug'
     | '/dashboard/account'
     | '/dashboard/backup'
     | '/dashboard/pages'
@@ -200,7 +305,10 @@ export interface FileRouteTypes {
     | '/dashboard/style-guide'
     | '/dashboard/topics'
     | '/media/$'
+    | '/topics/$slug'
+    | '/articles/'
     | '/dashboard/'
+    | '/topics/'
     | '/dashboard/articles/$id'
     | '/dashboard/articles/'
   fileRoutesById: FileRoutesById
@@ -208,9 +316,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  ContactRoute: typeof ContactRoute
+  HealthNoteRoute: typeof HealthNoteRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SearchRoute: typeof SearchRoute
+  ArticlesSlugRoute: typeof ArticlesSlugRoute
   MediaSplatRoute: typeof MediaSplatRoute
+  TopicsSlugRoute: typeof TopicsSlugRoute
+  ArticlesIndexRoute: typeof ArticlesIndexRoute
+  TopicsIndexRoute: typeof TopicsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -222,11 +339,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/health-note': {
+      id: '/health-note'
+      path: '/health-note'
+      fullPath: '/health-note'
+      preLoaderRoute: typeof HealthNoteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -236,11 +374,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articles/': {
+      id: '/articles/'
+      path: '/articles'
+      fullPath: '/articles/'
+      preLoaderRoute: typeof ArticlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/articles/$slug': {
+      id: '/articles/$slug'
+      path: '/articles/$slug'
+      fullPath: '/articles/$slug'
+      preLoaderRoute: typeof ArticlesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -306,6 +472,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/topics/': {
+      id: '/topics/'
+      path: '/topics'
+      fullPath: '/topics/'
+      preLoaderRoute: typeof TopicsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topics/$slug': {
+      id: '/topics/$slug'
+      path: '/topics/$slug'
+      fullPath: '/topics/$slug'
+      preLoaderRoute: typeof TopicsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/articles/': {
       id: '/dashboard/articles/'
       path: '/articles'
@@ -356,9 +536,18 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  AboutRoute: AboutRoute,
+  ContactRoute: ContactRoute,
+  HealthNoteRoute: HealthNoteRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SearchRoute: SearchRoute,
+  ArticlesSlugRoute: ArticlesSlugRoute,
   MediaSplatRoute: MediaSplatRoute,
+  TopicsSlugRoute: TopicsSlugRoute,
+  ArticlesIndexRoute: ArticlesIndexRoute,
+  TopicsIndexRoute: TopicsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
