@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "./reader-button";
 import { readerQuery } from "@/lib/public-query";
 import { ReaderGrid, ReaderPagination } from "./reader-common";
 import { ReaderSearch } from "./reader-shell";

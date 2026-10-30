@@ -1,6 +1,6 @@
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BookOpen, ImageIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "./reader-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Picture } from "@/components/picture";
 import type { PublicCard, PublicList } from "@/lib/public-types";

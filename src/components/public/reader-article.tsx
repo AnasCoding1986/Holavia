@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Copy, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "./reader-button";
 import { Picture } from "@/components/picture";
 import { readerQuery } from "@/lib/public-query";
 import { englishDate, showUpdatedDate } from "@/lib/public-types";

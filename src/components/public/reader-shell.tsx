@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, Search, ArrowUpRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
-import { Button } from "@/components/ui/button";
+import { Button } from "./reader-button";
 import { Input } from "@/components/ui/input";
 import {
   Sheet,
