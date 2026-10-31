@@ -17,7 +17,9 @@ function fakeClient(respond: (call: Call) => { body: unknown; count?: number; st
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
       fetch: async (input, init) => {
-        const url = new URL(typeof input === "string" ? input : input instanceof URL ? input : input.url);
+        const url = new URL(
+          typeof input === "string" ? input : input instanceof URL ? input : input.url,
+        );
         const method = init?.method ?? "GET";
         const call = { method, url, body: init?.body ? JSON.parse(String(init.body)) : null };
         calls.push(call);
@@ -100,7 +102,12 @@ describe("Restore validation", () => {
     const two = backup();
     two.articles = [
       { ...two.articles[0]!, featured: true },
-      { ...two.articles[0]!, id: "33333333-3333-4333-8333-333333333333", slug: "b", featured: true },
+      {
+        ...two.articles[0]!,
+        id: "33333333-3333-4333-8333-333333333333",
+        slug: "b",
+        featured: true,
+      },
     ];
     expect(validateBackup(two).ok).toBe(false);
   });
@@ -121,7 +128,9 @@ describe("Restore is merge-only", () => {
     expect(summary.topics).toEqual({ add: 1, update: 0 });
     expect(summary.articles).toEqual({ add: 1, update: 0 });
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
-    const writes = calls.filter((c) => c.method === "POST").map((c) => c.url.pathname.split("/").pop());
+    const writes = calls
+      .filter((c) => c.method === "POST")
+      .map((c) => c.url.pathname.split("/").pop());
     expect(writes).toEqual(["topics", "images", "articles"].filter((t) => t !== "images"));
     const article = calls.find((c) => c.method === "POST" && c.url.pathname.endsWith("/articles"));
     expect(JSON.stringify(article?.body)).not.toContain("<script>");
@@ -139,12 +148,21 @@ describe("Settings validation", () => {
   };
   it("validates the contact email", () => {
     expect(settingsSchema.safeParse({ ...base, contactEmail: "not-an-email" }).success).toBe(false);
-    expect(settingsSchema.safeParse({ ...base, contactEmail: "hello@holavia.com" }).success).toBe(true);
+    expect(settingsSchema.safeParse({ ...base, contactEmail: "hello@holavia.com" }).success).toBe(
+      true,
+    );
   });
   it("accepts https social links only", () => {
-    expect(settingsSchema.safeParse({ ...base, social: { facebook: "http://facebook.com/x" } }).success).toBe(false);
-    expect(settingsSchema.safeParse({ ...base, social: { x: "javascript:alert(1)" } }).success).toBe(false);
-    expect(settingsSchema.safeParse({ ...base, social: { instagram: "https://instagram.com/holavia" } }).success).toBe(true);
+    expect(
+      settingsSchema.safeParse({ ...base, social: { facebook: "http://facebook.com/x" } }).success,
+    ).toBe(false);
+    expect(
+      settingsSchema.safeParse({ ...base, social: { x: "javascript:alert(1)" } }).success,
+    ).toBe(false);
+    expect(
+      settingsSchema.safeParse({ ...base, social: { instagram: "https://instagram.com/holavia" } })
+        .success,
+    ).toBe(true);
   });
   it("stores WhatsApp as digits and renders a wa.me link", () => {
     expect(whatsappDigits("+880 1712-345678")).toBe("8801712345678");

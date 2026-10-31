@@ -30,7 +30,9 @@ async function existingRows<K extends "topics" | "images" | "articles">(
 ): Promise<Tables[K]["Row"][]> {
   const out: Tables[K]["Row"][] = [];
   for (const part of chunks(ids)) {
-    const { data, error } = await (client.from(table) as unknown as ReturnType<Client["from"]>).select("*").in("id", part as never);
+    const { data, error } = await (client.from(table) as unknown as ReturnType<Client["from"]>)
+      .select("*")
+      .in("id", part as never);
     if (error) throw new Error(`Could not read the current ${table}.`);
     out.push(...((data ?? []) as unknown as Tables[K]["Row"][]));
   }
