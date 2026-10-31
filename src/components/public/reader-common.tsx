@@ -1,5 +1,5 @@
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BookOpen, ImageIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { Button } from "./reader-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Picture } from "@/components/picture";
@@ -19,7 +19,7 @@ export function ReaderCard({
         params={{ slug: article.slug }}
         aria-label={`Read ${article.title}`}
         tabIndex={-1}
-        className="block aspect-[16/9] overflow-hidden rounded-lg bg-muted"
+        className="block aspect-[16/9] overflow-hidden rounded-lg bg-secondary"
       >
         {article.cover ? (
           <Picture
@@ -35,9 +35,7 @@ export function ReaderCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center">
-            <ImageIcon className="size-8 text-terracotta" aria-hidden="true" />
-          </div>
+          <LeafPanel />
         )}
       </Link>
       <div>
@@ -46,7 +44,7 @@ export function ReaderCard({
             <Link
               to="/topics/$slug"
               params={{ slug: article.topic.slug }}
-              className="text-terracotta-text"
+              className="-my-3 inline-flex min-h-11 items-center text-terracotta-text"
             >
               {article.topic.name}
             </Link>
@@ -207,5 +205,24 @@ export function ReaderError({ reset }: ErrorComponentProps) {
         Try again
       </Button>
     </div>
+  );
+}
+
+/** Calm brand leaf pattern shown when an article has no cover picture. */
+function LeafPanel() {
+  return (
+    <svg
+      viewBox="0 0 160 90"
+      aria-hidden="true"
+      className="h-full w-full"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <rect width="160" height="90" className="fill-secondary" />
+      <path d="M20 84 Q80 64 136 14" className="fill-none stroke-primary" strokeWidth="1.5" />
+      <path d="M50 72 Q30 44 54 38 Q74 50 50 72Z" className="fill-sage" />
+      <path d="M80 56 Q70 26 92 22 Q110 36 80 56Z" className="fill-primary" />
+      <path d="M106 38 Q106 8 128 8 Q140 22 106 38Z" className="fill-sage" />
+      <path d="M70 64 Q98 52 106 70 Q90 86 70 64Z" className="fill-terracotta-soft" />
+    </svg>
   );
 }
