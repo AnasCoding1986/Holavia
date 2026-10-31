@@ -35,7 +35,7 @@ export const Route = createFileRoute("/dashboard/backup")({
   component: BackupPage,
 });
 
-export const BACKUP_STATUS_KEY = ["dashboard", "backup-status"] as const;
+const BACKUP_STATUS_KEY = ["dashboard", "backup-status"] as const;
 const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 const SUMMARY_ROWS: { key: keyof RestoreSummary; label: string }[] = [

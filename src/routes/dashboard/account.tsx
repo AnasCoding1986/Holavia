@@ -1,7 +1,8 @@
 import { dashboardHead } from "@/lib/dashboard-head";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +22,21 @@ function AccountPage() {
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+
+  async function signOutEverywhere() {
+    setSigningOut(true);
+    setSignOutError(null);
+    const { error } = await supabase.auth.signOut({ scope: "global" });
+    if (error) {
+      setSigningOut(false);
+      setSignOutError("We couldn't sign out every device. Please try again.");
+      return;
+    }
+    await navigate({ to: "/login" });
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -112,6 +128,28 @@ function AccountPage() {
           ) : null}
         </div>
       </form>
+
+      <h2 className="mb-2 mt-12 text-lg font-medium text-foreground">Sign out of all devices</h2>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Ends every session, including this one, on every phone and computer.
+      </p>
+      <ConfirmDialog
+        trigger={
+          <Button variant="outline" className="h-11">
+            Sign out of all devices
+          </Button>
+        }
+        title="Sign out of all devices?"
+        description="You will need your password to sign in again on every device, including this one."
+        confirmLabel="Sign out everywhere"
+        loading={signingOut}
+        onConfirm={() => void signOutEverywhere()}
+      />
+      {signOutError ? (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {signOutError}
+        </p>
+      ) : null}
     </div>
   );
 }

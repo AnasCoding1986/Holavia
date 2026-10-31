@@ -129,3 +129,9 @@ export function validateBackup(
 export function backupFileName(date: Date) {
   return `holavia-backup-${date.toISOString().slice(0, 10)}.json`;
 }
+
+/** The overview reminder shows when there is no backup or it is older than 30 days. */
+export function backupIsDue(lastBackupAt: string | null, now: Date) {
+  if (!lastBackupAt) return true;
+  return now.getTime() - Date.parse(lastBackupAt) > 30 * 24 * 60 * 60 * 1000;
+}
