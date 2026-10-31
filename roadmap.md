@@ -66,3 +66,15 @@ interaction regressions use mocked owner article data, not a real owner session.
 - [x] Verify real public reading flows, mobile layout, cache and editor-engine isolation
 
 Verified real published reading, body SSR, copy link/toast, search and phone menu; 360/578/1280px have no sideways scroll. Public requests load no TipTap or article-editor implementation. TanStack still loads dashboard route metadata/loader stubs; removing those would require changing the dashboard architecture. Search matches with English websearch and ranks title/excerpt relevance in application code, not PostgreSQL ts_rank (no ranking RPC and no migrations allowed).
+
+# Step 8 — Remaining dashboard screens
+
+- [x] Topics: add/rename/reorder/delete with article counts and delete block
+- [x] Pages list + editor (save live, local copy, preview, leave warning)
+- [x] Settings form with server validation, pictures, WhatsApp digits
+- [x] Backup JSON + pictures ZIP (fflate), last backup date, overview reminder
+- [x] Merge-only restore with summary + RESTORE confirm; docs/RESTORE.md
+- [x] Account: sign out of all devices
+- [x] Tests (79 passing)
+
+Not exercised end to end: owner sign-in is unavailable in the sandbox (external Supabase).

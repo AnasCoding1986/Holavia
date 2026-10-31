@@ -29,3 +29,5 @@
 - Article figure HTML is rebuilt on the server from the images table (src/lib/article-figures.ts) before sanitizing; browser img markup is never trusted.
 - Dashboard leaf routes use dashboardHead for unique private-page metadata, and editor transitions share ArticleEditorSkeleton so creating and loading never look stalled.
 - Draft save completion may clear dirty state only when its captured edit revision still matches, so edits made during a request cannot be marked saved.
+- Restore is merge-only (src/lib/restore.ts): upsert by id in topics→images→articles→pages→settings order, never delete rows absent from the file, and undo its own writes on failure, because PostgREST has no transactions and schema changes are forbidden.
+- Topic, page and settings server functions live in site.functions.ts; backup/restore in backup.functions.ts; pure rules (settings-schema, backup-schema, topic-ops) are separate modules so tests exercise them directly.
