@@ -32,6 +32,8 @@ import { Route as TopicsIndexRouteImport } from './routes/topics.index'
 import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as DashboardArticlesIndexRouteImport } from './routes/dashboard/articles.index'
 import { Route as DashboardArticlesIdRouteImport } from './routes/dashboard/articles.$id'
+import { Route as DashboardPagesIndexRouteImport } from './routes/dashboard/pages.index'
+import { Route as DashboardPagesSlugRouteImport } from './routes/dashboard/pages.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -148,6 +150,16 @@ const DashboardArticlesIdRoute = DashboardArticlesIdRouteImport.update({
   path: '/articles/$id',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardPagesIndexRoute = DashboardPagesIndexRouteImport.update({
+  id: '/pages/',
+  path: '/pages/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardPagesSlugRoute = DashboardPagesSlugRouteImport.update({
+  id: '/pages/$slug',
+  path: '/pages/$slug',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -172,7 +184,9 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof DashboardIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
+  '/dashboard/pages/$slug': typeof DashboardPagesSlugRoute
   '/dashboard/articles/': typeof DashboardArticlesIndexRoute
+  '/dashboard/pages/': typeof DashboardPagesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -196,7 +210,9 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardIndexRoute
   '/topics': typeof TopicsIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
+  '/dashboard/pages/$slug': typeof DashboardPagesSlugRoute
   '/dashboard/articles': typeof DashboardArticlesIndexRoute
+  '/dashboard/pages': typeof DashboardPagesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -222,7 +238,9 @@ export interface FileRoutesById {
   '/dashboard/': typeof DashboardIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/dashboard/articles/$id': typeof DashboardArticlesIdRoute
+  '/dashboard/pages/$slug': typeof DashboardPagesSlugRoute
   '/dashboard/articles/': typeof DashboardArticlesIndexRoute
+  '/dashboard/pages/': typeof DashboardPagesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -249,7 +267,9 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/topics/'
     | '/dashboard/articles/$id'
+    | '/dashboard/pages/$slug'
     | '/dashboard/articles/'
+    | '/dashboard/pages/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -273,7 +293,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/topics'
     | '/dashboard/articles/$id'
+    | '/dashboard/pages/$slug'
     | '/dashboard/articles'
+    | '/dashboard/pages'
   id:
     | '__root__'
     | '/'
@@ -298,7 +320,9 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/topics/'
     | '/dashboard/articles/$id'
+    | '/dashboard/pages/$slug'
     | '/dashboard/articles/'
+    | '/dashboard/pages/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -481,6 +505,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardArticlesIdRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/pages/': {
+      id: '/dashboard/pages/'
+      path: '/pages'
+      fullPath: '/dashboard/pages/'
+      preLoaderRoute: typeof DashboardPagesIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/pages/$slug': {
+      id: '/dashboard/pages/$slug'
+      path: '/pages/$slug'
+      fullPath: '/dashboard/pages/$slug'
+      preLoaderRoute: typeof DashboardPagesSlugRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
   }
 }
 
@@ -493,7 +531,9 @@ interface DashboardRouteRouteChildren {
   DashboardTopicsRoute: typeof DashboardTopicsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardArticlesIdRoute: typeof DashboardArticlesIdRoute
+  DashboardPagesSlugRoute: typeof DashboardPagesSlugRoute
   DashboardArticlesIndexRoute: typeof DashboardArticlesIndexRoute
+  DashboardPagesIndexRoute: typeof DashboardPagesIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
@@ -505,7 +545,9 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardTopicsRoute: DashboardTopicsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardArticlesIdRoute: DashboardArticlesIdRoute,
+  DashboardPagesSlugRoute: DashboardPagesSlugRoute,
   DashboardArticlesIndexRoute: DashboardArticlesIndexRoute,
+  DashboardPagesIndexRoute: DashboardPagesIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
