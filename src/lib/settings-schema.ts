@@ -56,7 +56,10 @@ export const settingsSchema = z.object({
     .trim()
     .max(254)
     .default("")
-    .refine((v) => v === "" || z.string().email().safeParse(v).success, "Enter a valid email address."),
+    .refine(
+      (v) => v === "" || z.string().email().safeParse(v).success,
+      "Enter a valid email address.",
+    ),
   social: z.object({
     facebook: httpsLink,
     instagram: httpsLink,

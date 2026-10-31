@@ -212,8 +212,8 @@ function BackupPage() {
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          The backup holds every article (drafts too), page, topic, picture detail and setting.
-          The ZIP holds the picture files themselves.
+          The backup holds every article (drafts too), page, topic, picture detail and setting. The
+          ZIP holds the picture files themselves.
         </p>
         {zipping ? (
           <div className="space-y-2" aria-live="polite">
@@ -246,7 +246,10 @@ function BackupPage() {
           Choose backup file
         </Button>
         {restoreError ? (
-          <p role="alert" className="rounded-lg border border-destructive/40 p-4 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/40 p-4 text-sm text-destructive"
+          >
             {restoreError}
           </p>
         ) : null}
@@ -258,7 +261,10 @@ function BackupPage() {
         ) : null}
       </section>
 
-      <Dialog open={summary !== null} onOpenChange={(open) => !open && !restoring && setSummary(null)}>
+      <Dialog
+        open={summary !== null}
+        onOpenChange={(open) => !open && !restoring && setSummary(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Restore this backup?</DialogTitle>

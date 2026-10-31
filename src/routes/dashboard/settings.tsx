@@ -107,12 +107,7 @@ function SettingsForm({ initial }: { initial: Awaited<ReturnType<typeof getSetti
     }
   }
 
-  const field = (
-    id: string,
-    label: string,
-    input: React.ReactNode,
-    note?: string,
-  ) => (
+  const field = (id: string, label: string, input: React.ReactNode, note?: string) => (
     <div className="space-y-2">
       <Label htmlFor={`field-${id}`}>{label}</Label>
       {input}
@@ -180,30 +175,56 @@ function SettingsForm({ initial }: { initial: Awaited<ReturnType<typeof getSetti
         {field(
           "blogTitle",
           "Blog title",
-          <Input {...aria("blogTitle")} value={values.blogTitle} maxLength={60} onChange={(e) => set("blogTitle", e.target.value)} />,
+          <Input
+            {...aria("blogTitle")}
+            value={values.blogTitle}
+            maxLength={60}
+            onChange={(e) => set("blogTitle", e.target.value)}
+          />,
         )}
         {field(
           "tagline",
           "Tagline",
-          <Input {...aria("tagline")} value={values.tagline} maxLength={140} onChange={(e) => set("tagline", e.target.value)} />,
+          <Input
+            {...aria("tagline")}
+            value={values.tagline}
+            maxLength={140}
+            onChange={(e) => set("tagline", e.target.value)}
+          />,
           "Up to 140 characters. Leave empty to use the default line.",
         )}
         {field(
           "homeWelcome",
           "Home welcome line",
-          <Input {...aria("homeWelcome")} value={values.homeWelcome} maxLength={120} onChange={(e) => set("homeWelcome", e.target.value)} />,
+          <Input
+            {...aria("homeWelcome")}
+            value={values.homeWelcome}
+            maxLength={120}
+            onChange={(e) => set("homeWelcome", e.target.value)}
+          />,
           "Up to 120 characters.",
         )}
         {field(
           "footerText",
           "Footer text",
-          <Textarea {...aria("footerText")} value={values.footerText} maxLength={200} onChange={(e) => set("footerText", e.target.value)} />,
+          <Textarea
+            {...aria("footerText")}
+            value={values.footerText}
+            maxLength={200}
+            onChange={(e) => set("footerText", e.target.value)}
+          />,
           "Up to 200 characters.",
         )}
         {field(
           "contactEmail",
           "Contact email",
-          <Input {...aria("contactEmail")} type="email" autoComplete="email" value={values.contactEmail} onChange={(e) => set("contactEmail", e.target.value)} />,
+          <Input
+            {...aria("contactEmail")}
+            type="email"
+            autoComplete="email"
+            value={values.contactEmail}
+            onChange={(e) => set("contactEmail", e.target.value)}
+          />,
           "Shown on the contact page. Leave empty to hide it.",
         )}
       </section>

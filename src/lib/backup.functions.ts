@@ -85,7 +85,10 @@ export const previewRestoreFn = createServerFn({ method: "POST" })
       const { summary } = await planRestore(context.supabase, parsed.file);
       return { ok: true as const, summary };
     } catch (error) {
-      return { ok: false as const, error: error instanceof Error ? error.message : "Unknown error." };
+      return {
+        ok: false as const,
+        error: error instanceof Error ? error.message : "Unknown error.",
+      };
     }
   });
 
@@ -102,6 +105,9 @@ export const restoreBackupFn = createServerFn({ method: "POST" })
       const summary = await runRestore(context.supabase, parsed.file);
       return { ok: true as const, summary };
     } catch (error) {
-      return { ok: false as const, error: error instanceof Error ? error.message : "Unknown error." };
+      return {
+        ok: false as const,
+        error: error instanceof Error ? error.message : "Unknown error.",
+      };
     }
   });

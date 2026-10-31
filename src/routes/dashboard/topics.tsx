@@ -90,7 +90,10 @@ function TopicsPage() {
         Topics group your articles and appear in the site menu in this order.
       </p>
 
-      <form onSubmit={add} className="mb-8 grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <form
+        onSubmit={add}
+        className="mb-8 grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      >
         <div className="space-y-2">
           <Label htmlFor="topic-name">New topic name</Label>
           <Input
@@ -122,7 +125,10 @@ function TopicsPage() {
       </form>
 
       {hint ? (
-        <p className="mb-4 rounded-lg bg-secondary p-4 text-sm text-secondary-foreground" role="note">
+        <p
+          className="mb-4 rounded-lg bg-secondary p-4 text-sm text-secondary-foreground"
+          role="note"
+        >
           {hint}
         </p>
       ) : null}
@@ -250,7 +256,9 @@ function EditTopicDialog({
         <form onSubmit={save} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Rename topic</DialogTitle>
-            <DialogDescription>The name shows in the site menu and on article cards.</DialogDescription>
+            <DialogDescription>
+              The name shows in the site menu and on article cards.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="edit-topic-name">Name</Label>

@@ -59,9 +59,21 @@ const counts = (total: number, existing: number): RestoreCounts => ({
  */
 export async function planRestore(client: Client, file: BackupFile) {
   const [topics, images, articles] = await Promise.all([
-    existingRows(client, "topics", file.topics.map((r) => r.id)),
-    existingRows(client, "images", file.images.map((r) => r.id)),
-    existingRows(client, "articles", file.articles.map((r) => r.id)),
+    existingRows(
+      client,
+      "topics",
+      file.topics.map((r) => r.id),
+    ),
+    existingRows(
+      client,
+      "images",
+      file.images.map((r) => r.id),
+    ),
+    existingRows(
+      client,
+      "articles",
+      file.articles.map((r) => r.id),
+    ),
   ]);
   const { data: pages, error: pageError } = await client.from("pages").select("*");
   const { data: settings, error: settingsError } = await client
@@ -98,7 +110,10 @@ export async function planRestore(client: Client, file: BackupFile) {
     images: counts(file.images.length, images.length),
     articles: counts(file.articles.length, articles.length),
     pages: counts(file.pages.length, file.pages.filter((p) => pageSlugs.has(p.slug)).length),
-    settings: counts(file.site_settings.length, file.site_settings.length && settings?.length ? 1 : 0),
+    settings: counts(
+      file.site_settings.length,
+      file.site_settings.length && settings?.length ? 1 : 0,
+    ),
   };
   return {
     summary,
@@ -167,7 +182,9 @@ async function undo(client: Client, file: BackupFile, before: Before, clearedFea
   if (before.pages.length) check((await client.from("pages").upsert(before.pages)).error);
 
   const had = (rows: { id: string }[]) => new Set(rows.map((r) => r.id));
-  const addedArticles = file.articles.map((a) => a.id).filter((id) => !had(before.articles).has(id));
+  const addedArticles = file.articles
+    .map((a) => a.id)
+    .filter((id) => !had(before.articles).has(id));
   for (const part of chunks(addedArticles))
     check((await client.from("articles").delete().in("id", part)).error);
   for (const part of chunks(before.articles.map((a) => ({ ...a, featured: false }))))

@@ -4,7 +4,12 @@ import { z } from "zod";
 import type { Json } from "@/integrations/supabase/types";
 import { cleanBodyHtml } from "@/lib/body-html";
 import { requireOwner } from "@/lib/require-owner";
-import { settingsFieldErrors, settingsSchema, toSettingsRow, type SettingsInput } from "@/lib/settings-schema";
+import {
+  settingsFieldErrors,
+  settingsSchema,
+  toSettingsRow,
+  type SettingsInput,
+} from "@/lib/settings-schema";
 import { deleteTopic, freeTopicSlug, TOPIC_NAME_MAX } from "@/lib/topic-ops";
 import { PAGE_SLUGS } from "@/lib/backup-schema";
 
