@@ -6,6 +6,8 @@ import { formatDistanceToNow } from "date-fns";
 import { StatusChip } from "@/components/status-chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { overviewStatsFn } from "@/lib/articles.functions";
+import { backupStatusFn } from "@/lib/backup.functions";
+import { backupIsDue } from "@/lib/backup-schema";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => dashboardHead("Overview"),
@@ -26,6 +28,10 @@ const PANELS = [
 function Overview() {
   const { ownerEmail } = Route.useRouteContext();
   const stats = useQuery({ queryKey: ["overview-stats"], queryFn: () => overviewStatsFn() });
+  const backup = useQuery({
+    queryKey: ["dashboard", "backup-status"],
+    queryFn: () => backupStatusFn(),
+  });
 
   return (
     <div className="max-w-3xl">
@@ -33,6 +39,22 @@ function Overview() {
       <p className="mb-8 text-muted-foreground">
         Welcome back{ownerEmail ? `, ${ownerEmail}` : ""}. Pick a section to get started.
       </p>
+
+      {backup.data && backupIsDue(backup.data.lastBackupAt, new Date()) ? (
+        <div className="mb-8 rounded-lg bg-secondary p-4 text-secondary-foreground" role="note">
+          <p>
+            {backup.data.lastBackupAt
+              ? "Your last backup is more than 30 days old."
+              : "You haven't made a backup yet."}{" "}
+            <Link
+              to="/dashboard/backup"
+              className="inline-flex min-h-11 items-center font-medium text-terracotta-text underline underline-offset-2"
+            >
+              Make a backup
+            </Link>
+          </p>
+        </div>
+      ) : null}
 
       {stats.isPending ? (
         <div className="mb-8 grid gap-4 sm:grid-cols-2" aria-label="Loading counts">

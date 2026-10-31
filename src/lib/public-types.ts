@@ -1,4 +1,5 @@
 import type { Tables } from "@/integrations/supabase/types";
+import { SOCIAL_LABELS, whatsappDigits, whatsappUrl } from "@/lib/settings-schema";
 
 export type PublicImage = Pick<
   Tables<"images">,
@@ -45,7 +46,12 @@ export function socialLinks(value: PublicSettings["social_links"]) {
           : [],
       )
     : typeof value === "object" && value !== null
-      ? Object.entries(value)
+      ? Object.entries(value).map(([key, url]): [string, unknown] => {
+          const label = SOCIAL_LABELS[key as keyof typeof SOCIAL_LABELS] ?? key;
+          if (key !== "whatsapp" || typeof url !== "string") return [label, url];
+          const digits = whatsappDigits(url);
+          return [label, digits ? whatsappUrl(digits) : null];
+        })
       : [];
   return entries.flatMap(([label, url]) => {
     if (typeof url !== "string") return [];
