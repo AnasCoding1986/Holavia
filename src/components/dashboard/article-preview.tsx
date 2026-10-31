@@ -19,7 +19,9 @@ export function ArticlePreview({
   date,
   cover,
   onClose,
+  hideMeta = false,
 }: {
+  hideMeta?: boolean;
   cover?: ImageRow | null;
   title: string;
   topicName: string;
@@ -66,7 +68,7 @@ export function ArticlePreview({
             width === "phone" ? "w-[390px] max-w-full" : "max-w-2xl",
           )}
         >
-          <p className="text-sm font-medium text-muted-foreground">
+          <p className={cn("text-sm font-medium text-muted-foreground", hideMeta && "hidden")}>
             <span className="text-terracotta-text">{topicName}</span>
             <span aria-hidden="true"> · </span>
             {date}
