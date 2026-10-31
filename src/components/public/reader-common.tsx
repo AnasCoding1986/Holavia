@@ -211,7 +211,12 @@ export function ReaderError({ reset }: ErrorComponentProps) {
 /** Calm brand leaf pattern shown when an article has no cover picture. */
 function LeafPanel() {
   return (
-    <svg viewBox="0 0 160 90" aria-hidden="true" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
+    <svg
+      viewBox="0 0 160 90"
+      aria-hidden="true"
+      className="h-full w-full"
+      preserveAspectRatio="xMidYMid slice"
+    >
       <rect width="160" height="90" className="fill-secondary" />
       <path d="M20 84 Q80 64 136 14" className="fill-none stroke-primary" strokeWidth="1.5" />
       <path d="M50 72 Q30 44 54 38 Q74 50 50 72Z" className="fill-sage" />

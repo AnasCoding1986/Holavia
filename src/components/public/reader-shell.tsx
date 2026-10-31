@@ -49,7 +49,11 @@ export function ReaderShell({ children }: { children: ReactNode }) {
       </a>
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-6 sm:px-8">
-          <Link to="/" aria-label="Holavia home" className="-my-1 inline-flex min-h-11 shrink-0 items-center py-1">
+          <Link
+            to="/"
+            aria-label="Holavia home"
+            className="-my-1 inline-flex min-h-11 shrink-0 items-center py-1"
+          >
             <Logo size="md" />
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
