@@ -18,17 +18,30 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { buildBackup, downloadBlob, zipPictures } from "@/lib/backup-client";
+import { backupStatusFn, markBackupFn } from "@/lib/backup.functions";
 import {
-  backupStatusFn,
-  exportBackupFn,
-  markBackupFn,
-  previewRestoreFn,
-  restoreBackupFn,
-} from "@/lib/backup.functions";
-import { BACKUP_MAX_BYTES, backupFileName, parseBackupText } from "@/lib/backup-schema";
+  BACKUP_MAX_BYTES,
+  backupFileName,
+  parseBackupText,
+  validateBackup,
+} from "@/lib/backup-schema";
 import { dashboardHead } from "@/lib/dashboard-head";
 import { englishDate } from "@/lib/public-types";
 import type { RestoreSummary } from "@/lib/restore";
+
+/**
+ * Export, preview and restore run here in the browser with the owner's own
+ * Supabase session (RLS limits writes to the owner), so backup files never
+ * pass through a server function. The restore + sanitizer code loads only
+ * when used on this page.
+ */
+async function loadRestore() {
+  const [{ supabase }, restore] = await Promise.all([
+    import("@/integrations/supabase/client"),
+    import("@/lib/restore"),
+  ]);
+  return { supabase, ...restore };
+}
 
 export const Route = createFileRoute("/dashboard/backup")({
   head: () => dashboardHead("Backup"),
@@ -86,7 +99,8 @@ function BackupPage() {
   async function downloadJson() {
     setExporting(true);
     try {
-      const data = await exportBackupFn();
+      const { supabase, exportBackup } = await loadRestore();
+      const data = await exportBackup(supabase);
       const now = new Date();
       const file = buildBackup(data, now);
       downloadBlob(
@@ -106,7 +120,8 @@ function BackupPage() {
   async function downloadZip() {
     setZipProgress({ done: 0, total: 0 });
     try {
-      const data = await exportBackupFn();
+      const { supabase, exportBackup } = await loadRestore();
+      const data = await exportBackup(supabase);
       const { blob, failed } = await zipPictures(data.images, (done, total) =>
         setZipProgress({ done, total }),
       );
@@ -140,13 +155,11 @@ function BackupPage() {
         setRestoreError(parsed.error);
         return;
       }
-      const preview = await previewRestoreFn({ data: { file: parsed.file } });
-      if (!preview.ok) {
-        setRestoreError(preview.error);
-        return;
-      }
+      const { supabase, assertOwner, planRestore } = await loadRestore();
+      await assertOwner(supabase);
+      const { summary: planned } = await planRestore(supabase, parsed.file);
       setRestoreFile(parsed.file);
-      setSummary(preview.summary);
+      setSummary(planned);
     } catch (error) {
       setRestoreError(message(error, "The file could not be checked."));
     } finally {
@@ -158,20 +171,20 @@ function BackupPage() {
   async function restore() {
     setRestoring(true);
     try {
-      const res = await restoreBackupFn({ data: { file: restoreFile, confirm: confirmText } });
-      if (!res.ok) {
-        setRestoreError(res.error);
-        toast.error("Restore did not finish.");
-      } else {
-        setResult(res.summary);
-        await queryClient.invalidateQueries();
-        toast.success("Restore finished.");
-      }
+      if (confirmText !== "RESTORE") throw new Error("Type RESTORE to confirm.");
+      const parsed = validateBackup(restoreFile);
+      if (!parsed.ok) throw new Error(parsed.error);
+      const { supabase, runRestore } = await loadRestore();
+      setResult(await runRestore(supabase, parsed.file));
+      await queryClient.invalidateQueries();
+      toast.success("Restore finished.");
       setSummary(null);
       setRestoreFile(null);
     } catch (error) {
       setRestoreError(message(error, "Restore did not finish."));
+      toast.error("Restore did not finish.");
       setSummary(null);
+      setRestoreFile(null);
     } finally {
       setRestoring(false);
       setConfirmText("");

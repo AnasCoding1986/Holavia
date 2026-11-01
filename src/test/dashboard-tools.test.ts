@@ -1,10 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Database } from "@/integrations/supabase/types";
 import { backupIsDue, parseBackupText, validateBackup } from "@/lib/backup-schema";
 import { socialLinks } from "@/lib/public-types";
-import { runRestore } from "@/lib/restore";
+import { BACKUP_COLUMNS, runRestore } from "@/lib/restore";
 import { settingsSchema, toSettingsRow, whatsappDigits } from "@/lib/settings-schema";
 import { deleteTopic, freeTopicSlug, topicDeleteBlock } from "@/lib/topic-ops";
 
@@ -31,7 +31,17 @@ function fakeClient(respond: (call: Call) => { body: unknown; count?: number; st
       },
     },
   });
+  vi.spyOn(client.auth, "getUser").mockResolvedValue({
+    data: { user: { id: "99999999-9999-4999-8999-999999999999" } },
+    error: null,
+  } as never);
   return { client, calls };
+}
+
+/** Answers has_role with true and passes everything else to `respond`. */
+function asOwner(respond: (call: Call) => { body: unknown; count?: number; status?: number }) {
+  return (call: Call) =>
+    call.url.pathname.endsWith("/rpc/has_role") ? { body: true } : respond(call);
 }
 
 const T = "11111111-1111-4111-8111-111111111111";
@@ -121,7 +131,7 @@ describe("Restore validation", () => {
 
 describe("Restore is merge-only", () => {
   it("upserts in order and never deletes rows", async () => {
-    const { client, calls } = fakeClient(() => ({ body: [] }));
+    const { client, calls } = fakeClient(asOwner(() => ({ body: [] })));
     const parsed = validateBackup(backup());
     if (!parsed.ok) throw new Error(parsed.error);
     const summary = await runRestore(client, parsed.file);
@@ -129,12 +139,64 @@ describe("Restore is merge-only", () => {
     expect(summary.articles).toEqual({ add: 1, update: 0 });
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
     const writes = calls
-      .filter((c) => c.method === "POST")
+      .filter((c) => c.method === "POST" && !c.url.pathname.includes("/rpc/"))
       .map((c) => c.url.pathname.split("/").pop());
     expect(writes).toEqual(["topics", "images", "articles"].filter((t) => t !== "images"));
     const article = calls.find((c) => c.method === "POST" && c.url.pathname.endsWith("/articles"));
     expect(JSON.stringify(article?.body)).not.toContain("<script>");
     expect(JSON.stringify(article?.body)).toContain(stamp);
+  });
+
+  it("refuses to start for a signed-in user who is not the owner", async () => {
+    const { client, calls } = fakeClient((c) =>
+      c.url.pathname.endsWith("/rpc/has_role") ? { body: false } : { body: [] },
+    );
+    const parsed = validateBackup(backup());
+    if (!parsed.ok) throw new Error(parsed.error);
+    await expect(runRestore(client, parsed.file)).rejects.toThrow("Only the owner");
+    expect(calls.filter((c) => c.method !== "GET" && !c.url.pathname.includes("/rpc/"))).toEqual(
+      [],
+    );
+  });
+
+  it("undo payload never contains the generated search column", async () => {
+    const parsed = validateBackup(backup());
+    if (!parsed.ok) throw new Error(parsed.error);
+    const current = { ...parsed.file.articles[0]!, title: "Before restore" };
+    const { client, calls } = fakeClient(
+      asOwner((c) => {
+        const table = c.url.pathname.split("/").pop();
+        if (c.method === "GET" && table === "articles") {
+          // Model PostgREST: "search" only comes back when it is selected.
+          const select = c.url.searchParams.get("select") ?? "";
+          const all =
+            select === "*" ||
+            select
+              .split(",")
+              .map((x) => x.trim())
+              .includes("search");
+          return { body: [all ? { ...current, search: "'x':1" } : current] };
+        }
+        if (
+          c.method === "POST" &&
+          table === "articles" &&
+          JSON.stringify(c.body).includes("Before restore")
+        )
+          return { body: [] };
+        if (c.method === "POST" && table === "articles")
+          return { body: { message: "fail" }, status: 400 };
+        return { body: [] };
+      }),
+    );
+    await expect(runRestore(client, parsed.file)).rejects.toThrow("put back");
+    const read = calls.find((c) => c.method === "GET" && c.url.pathname.endsWith("/articles"));
+    expect(read?.url.searchParams.get("select")).toBe(BACKUP_COLUMNS.articles.replace(/\s/g, ""));
+    const undoWrites = calls.filter(
+      (c) => c.method === "POST" && JSON.stringify(c.body).includes("Before restore"),
+    );
+    expect(undoWrites.length).toBeGreaterThan(0);
+    for (const w of calls.filter((c) => c.method !== "GET"))
+      expect(JSON.stringify(w.body)).not.toContain('"search"');
   });
 });
 

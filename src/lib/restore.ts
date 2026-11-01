@@ -16,6 +16,62 @@ export type RestoreSummary = {
   settings: RestoreCounts;
 };
 
+/**
+ * Insertable columns per table, shared by export, restore reads and undo.
+ * Never select "*": articles.search is generated and rejects upserts.
+ */
+export const BACKUP_COLUMNS = {
+  site_settings:
+    "id, blog_title, tagline, home_welcome, footer_text, social_links, contact_email, profile_image_id, default_share_image_id, last_backup_at, updated_at",
+  topics: "id, name, slug, sort_order, created_at",
+  pages: "slug, title, body_json, body_html, updated_at",
+  images: "id, storage_path, alt_text, caption, width, height, widths, bytes, created_at",
+  articles:
+    "id, title, slug, excerpt, body_json, body_html, body_text, status, topic_id, cover_image_id, featured, published_at, reading_time_minutes, created_at, updated_at",
+} as const;
+
+/** Refuses to start unless the signed-in user is the owner. */
+export async function assertOwner(client: Client) {
+  const { data: auth } = await client.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) throw new Error("Please sign in again.");
+  const { data, error } = await client.rpc("has_role", { _user_id: userId, _role: "owner" });
+  if (error || data !== true) throw new Error("Only the owner can do this.");
+}
+
+const PAGE = 1000;
+
+/** Every row of the five content tables, read in pages of 1000, in the browser. */
+export async function exportBackup(client: Client) {
+  await assertOwner(client);
+  async function all<T>(
+    read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  ) {
+    const out: T[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await read(from, from + PAGE - 1);
+      if (error) throw new Error("Could not read everything for the backup.");
+      out.push(...(data ?? []));
+      if (!data || data.length < PAGE) return out;
+    }
+  }
+  const c = BACKUP_COLUMNS;
+  const [site_settings, topics, pages, images, articles] = await Promise.all([
+    all((f, t) => client.from("site_settings").select(c.site_settings).order("id").range(f, t)),
+    all((f, t) =>
+      client.from("topics").select(c.topics).order("sort_order").order("id").range(f, t),
+    ),
+    all((f, t) => client.from("pages").select(c.pages).order("slug").range(f, t)),
+    all((f, t) =>
+      client.from("images").select(c.images).order("created_at").order("id").range(f, t),
+    ),
+    all((f, t) =>
+      client.from("articles").select(c.articles).order("created_at").order("id").range(f, t),
+    ),
+  ]);
+  return { site_settings, topics, pages, images, articles };
+}
+
 const CHUNK = 100;
 function chunks<T>(rows: T[]): T[][] {
   const out: T[][] = [];
@@ -27,14 +83,14 @@ async function existingRows<K extends "topics" | "images" | "articles">(
   client: Client,
   table: K,
   ids: string[],
-): Promise<Tables[K]["Row"][]> {
-  const out: Tables[K]["Row"][] = [];
+): Promise<Omit<Tables[K]["Row"], "search">[]> {
+  const out: Omit<Tables[K]["Row"], "search">[] = [];
   for (const part of chunks(ids)) {
     const { data, error } = await (client.from(table) as unknown as ReturnType<Client["from"]>)
-      .select("*")
+      .select(BACKUP_COLUMNS[table])
       .in("id", part as never);
     if (error) throw new Error(`Could not read the current ${table}.`);
-    out.push(...((data ?? []) as unknown as Tables[K]["Row"][]));
+    out.push(...((data ?? []) as unknown as Omit<Tables[K]["Row"], "search">[]));
   }
   return out;
 }
@@ -77,10 +133,10 @@ export async function planRestore(client: Client, file: BackupFile) {
       file.articles.map((r) => r.id),
     ),
   ]);
-  const { data: pages, error: pageError } = await client.from("pages").select("*");
+  const { data: pages, error: pageError } = await client.from("pages").select(BACKUP_COLUMNS.pages);
   const { data: settings, error: settingsError } = await client
     .from("site_settings")
-    .select("*")
+    .select(BACKUP_COLUMNS.site_settings)
     .eq("id", 1);
   if (pageError || settingsError) throw new Error("Could not read the current pages or settings.");
 
@@ -214,6 +270,7 @@ async function undo(client: Client, file: BackupFile, before: Before, clearedFea
  * row that is not in the file. On failure it undoes what it wrote and says so.
  */
 export async function runRestore(client: Client, file: BackupFile) {
+  await assertOwner(client);
   const { summary, before } = await planRestore(client, file);
 
   const clearedFeatured: string[] = [];
