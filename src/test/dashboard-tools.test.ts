@@ -40,7 +40,8 @@ function fakeClient(respond: (call: Call) => { body: unknown; count?: number; st
 
 /** Answers has_role with true and passes everything else to `respond`. */
 function asOwner(respond: (call: Call) => { body: unknown; count?: number; status?: number }) {
-  return (call: Call) => (call.url.pathname.endsWith("/rpc/has_role") ? { body: true } : respond(call));
+  return (call: Call) =>
+    call.url.pathname.endsWith("/rpc/has_role") ? { body: true } : respond(call);
 }
 
 const T = "11111111-1111-4111-8111-111111111111";
@@ -153,7 +154,9 @@ describe("Restore is merge-only", () => {
     const parsed = validateBackup(backup());
     if (!parsed.ok) throw new Error(parsed.error);
     await expect(runRestore(client, parsed.file)).rejects.toThrow("Only the owner");
-    expect(calls.filter((c) => c.method !== "GET" && !c.url.pathname.includes("/rpc/"))).toEqual([]);
+    expect(calls.filter((c) => c.method !== "GET" && !c.url.pathname.includes("/rpc/"))).toEqual(
+      [],
+    );
   });
 
   it("undo payload never contains the generated search column", async () => {
@@ -166,12 +169,22 @@ describe("Restore is merge-only", () => {
         if (c.method === "GET" && table === "articles") {
           // Model PostgREST: "search" only comes back when it is selected.
           const select = c.url.searchParams.get("select") ?? "";
-          const all = select === "*" || select.split(",").map((x) => x.trim()).includes("search");
+          const all =
+            select === "*" ||
+            select
+              .split(",")
+              .map((x) => x.trim())
+              .includes("search");
           return { body: [all ? { ...current, search: "'x':1" } : current] };
         }
-        if (c.method === "POST" && table === "articles" && JSON.stringify(c.body).includes("Before restore"))
+        if (
+          c.method === "POST" &&
+          table === "articles" &&
+          JSON.stringify(c.body).includes("Before restore")
+        )
           return { body: [] };
-        if (c.method === "POST" && table === "articles") return { body: { message: "fail" }, status: 400 };
+        if (c.method === "POST" && table === "articles")
+          return { body: { message: "fail" }, status: 400 };
         return { body: [] };
       }),
     );

@@ -133,9 +133,7 @@ export async function planRestore(client: Client, file: BackupFile) {
       file.articles.map((r) => r.id),
     ),
   ]);
-  const { data: pages, error: pageError } = await client
-    .from("pages")
-    .select(BACKUP_COLUMNS.pages);
+  const { data: pages, error: pageError } = await client.from("pages").select(BACKUP_COLUMNS.pages);
   const { data: settings, error: settingsError } = await client
     .from("site_settings")
     .select(BACKUP_COLUMNS.site_settings)
