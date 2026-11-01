@@ -177,7 +177,7 @@ describe("Restore is merge-only", () => {
     );
     await expect(runRestore(client, parsed.file)).rejects.toThrow("put back");
     const read = calls.find((c) => c.method === "GET" && c.url.pathname.endsWith("/articles"));
-    expect(read?.url.searchParams.get("select")).toBe(BACKUP_COLUMNS.articles);
+    expect(read?.url.searchParams.get("select")).toBe(BACKUP_COLUMNS.articles.replace(/\s/g, ""));
     const undoWrites = calls.filter(
       (c) => c.method === "POST" && JSON.stringify(c.body).includes("Before restore"),
     );
