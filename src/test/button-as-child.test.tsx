@@ -19,7 +19,16 @@ const topicsFixture = vi.hoisted(() => ({
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
   // The real Link takes to/search objects; a plain anchor must not receive them.
-  Link: ({ children }: { children: React.ReactNode }) => <a href="/articles">{children}</a>,
+  Link: ({
+    children,
+    to,
+    search: _search,
+    ...rest
+  }: {
+    children: React.ReactNode;
+    to?: string;
+    search?: unknown;
+  }) => <a href={typeof to === "string" ? to : "#"} {...rest}>{children}</a>,
 }));
 
 vi.mock("@/lib/site.functions", () => ({
