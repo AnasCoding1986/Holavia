@@ -14,7 +14,7 @@ export const Route = createFileRoute("/contact")({
   head: ({ loaderData }) => readerHead({
     seo: loaderData?.page.seo, path: "/contact",
     title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "Contact"} · Holavia`,
-    description: loaderData?.page.meta_description || "Get in touch with Holavia.",
+    description: (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") || "Get in touch with Holavia.",
   }),
   component: StaticReaderPage,
   pendingMs: 0,

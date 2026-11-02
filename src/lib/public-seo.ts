@@ -39,7 +39,7 @@ export function shareImage(origin: string, image?: PublicImage | null) {
 
 export type ReaderSeo = SeoRuntime & { tagline: string | null; share: PublicImage | null };
 export function readerHead(options: {
-  seo?: ReaderSeo;
+  seo?: ReaderSeo | undefined;
   path: string;
   page?: number;
   title: string;

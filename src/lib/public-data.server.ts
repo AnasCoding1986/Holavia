@@ -208,7 +208,7 @@ export async function readPage(client: Client, slug: string) {
     .maybeSingle();
   fail(error);
   if (!data) throw notFound();
-  const plain = sanitizeHtml(data.body_html.replace(/<\/[^>]+>/g, " </p>"), { allowedTags: [], allowedAttributes: {}, parser: { decodeEntities: true } });
+  const plain = sanitizeHtml(data.body_html.replace(/<\/[^>]+>|<br\s*\/?\s*>/gi, "$& "), { allowedTags: [], allowedAttributes: {}, parser: { decodeEntities: true } });
   return { ...data, body_html: sanitizeArticleHtml(data.body_html), meta_description: metaDescription(plain.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")) };
 }
 

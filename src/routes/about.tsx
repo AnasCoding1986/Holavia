@@ -12,7 +12,7 @@ export const Route = createFileRoute("/about")({
   head: ({ loaderData }) => readerHead({
     seo: loaderData?.page.seo, path: "/about",
     title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "About"} · Holavia`,
-    description: loaderData?.page.meta_description || "About Holavia and its notes on everyday wellbeing.",
+    description: (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") || "About Holavia and its notes on everyday wellbeing.",
   }),
   component: StaticReaderPage,
   pendingMs: 0,
