@@ -28,7 +28,11 @@ vi.mock("@tanstack/react-router", () => ({
     children: React.ReactNode;
     to?: string;
     search?: unknown;
-  }) => <a href={typeof to === "string" ? to : "#"} {...rest}>{children}</a>,
+  }) => (
+    <a href={typeof to === "string" ? to : "#"} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 
 vi.mock("@/lib/site.functions", () => ({
