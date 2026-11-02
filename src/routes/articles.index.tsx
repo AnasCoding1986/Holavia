@@ -2,7 +2,8 @@ import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tan
 import { ReaderList } from "@/components/public/reader-list";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { publicHead, safePage } from "@/lib/public-types";
+import { safePage } from "@/lib/public-types";
+import { readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/articles/")({
   validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({
     page: safePage(search.page),
@@ -13,8 +14,10 @@ export const Route = createFileRoute("/articles/")({
     await context.queryClient.ensureQueryData(settingsQuery);
     return context.queryClient.ensureQueryData(readerQuery("articles", deps));
   },
-  head: () =>
-    publicHead("Articles · Holavia", "Notes on food, sleep, mind and movement.", undefined, false),
+  head: ({ loaderData, match }) => readerHead({
+    seo: loaderData?.seo, path: "/articles", page: match.loaderDeps.page,
+    title: "Articles · Holavia", description: "Notes on food, sleep, mind and movement.",
+  }),
   component: ReaderListPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

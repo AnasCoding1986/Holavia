@@ -2,7 +2,8 @@ import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tan
 import { ReaderList } from "@/components/public/reader-list";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { publicHead, safePage } from "@/lib/public-types";
+import { safePage } from "@/lib/public-types";
+import { readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/topics/$slug")({
   validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({
     page: safePage(search.page),
@@ -15,11 +16,10 @@ export const Route = createFileRoute("/topics/$slug")({
       readerQuery("topic", { ...deps, slug: params.slug }),
     );
   },
-  head: ({ loaderData }) =>
-    publicHead(
-      loaderData?.kind === "topic" ? `${loaderData.topic.name} · Holavia` : "Unavailable · Holavia",
-      "Notes from this Holavia topic.",
-    ),
+  head: ({ loaderData, match, params }) => readerHead({
+    seo: loaderData?.seo, path: `/topics/${encodeURIComponent(params.slug)}`, page: match.loaderDeps.page,
+    title: loaderData?.kind === "topic" ? `${loaderData.topic.name} · Holavia` : "Unavailable · Holavia", description: loaderData?.kind === "topic" ? `Holavia notes on ${loaderData.topic.name.toLowerCase()}.` : "Notes from this Holavia topic.",
+  }),
   component: ReaderListPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

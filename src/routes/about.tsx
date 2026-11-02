@@ -2,24 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ReaderPage } from "@/components/public/reader-page";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { publicHead } from "@/lib/public-types";
-import { resolveMediaUrl, mediaPath, defaultWidth } from "@/lib/media";
+import { readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/about")({
   loader: async ({ context }) => {
     const settings = await context.queryClient.ensureQueryData(settingsQuery);
     const page = await context.queryClient.ensureQueryData(readerQuery("page", { slug: "about" }));
     return { page, profile: settings.profile };
   },
-  head: ({ loaderData }) =>
-    publicHead(
-      `${loaderData?.page.kind === "page" ? loaderData.page.title : "About"} · Holavia`,
-      "About Holavia and its notes on everyday wellbeing.",
-      loaderData?.profile
-        ? resolveMediaUrl(
-            mediaPath(loaderData.profile.storage_path, defaultWidth(loaderData.profile.widths)),
-          )
-        : undefined,
-    ),
+  head: ({ loaderData }) => readerHead({
+    seo: loaderData?.page.seo, path: "/about",
+    title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "About"} · Holavia`,
+    description: loaderData?.page.meta_description || "About Holavia and its notes on everyday wellbeing.",
+  }),
   component: StaticReaderPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

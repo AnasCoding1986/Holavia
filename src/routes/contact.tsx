@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ReaderPage } from "@/components/public/reader-page";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { publicHead } from "@/lib/public-types";
-import { resolveMediaUrl, mediaPath, defaultWidth } from "@/lib/media";
+import { readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/contact")({
   loader: async ({ context }) => {
     const settings = await context.queryClient.ensureQueryData(settingsQuery);
@@ -12,12 +11,11 @@ export const Route = createFileRoute("/contact")({
     );
     return { page, profile: settings.profile };
   },
-  head: ({ loaderData }) =>
-    publicHead(
-      `${loaderData?.page.kind === "page" ? loaderData.page.title : "Contact"} · Holavia`,
-      "Get in touch with Holavia.",
-      undefined,
-    ),
+  head: ({ loaderData }) => readerHead({
+    seo: loaderData?.page.seo, path: "/contact",
+    title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "Contact"} · Holavia`,
+    description: loaderData?.page.meta_description || "Get in touch with Holavia.",
+  }),
   component: StaticReaderPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,
