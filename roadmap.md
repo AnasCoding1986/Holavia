@@ -78,3 +78,9 @@ Verified real published reading, body SSR, copy link/toast, search and phone men
 - [x] Tests (79 passing)
 
 Not exercised end to end: owner sign-in is unavailable in the sandbox (external Supabase).
+
+# Public SEO and share cards
+
+- [ ] Add server-origin indexing gate, public metadata and absolute share cards
+- [ ] Test indexing, canonical, description, picture and article date rules
+- [ ] Verify real home/article heads and all tests; report full head output
