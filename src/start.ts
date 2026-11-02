@@ -2,6 +2,7 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 
 import { attachSupabaseAuth } from "./lib/auth-attacher";
 import { renderErrorPage } from "./lib/error-page";
+import { applyIndexingHeader, siteRuntime } from "./lib/public-seo";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -25,7 +26,14 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+const indexingMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const runtime = siteRuntime(request.url, process.env["SITE_URL"]);
+  const result = await next();
+  applyIndexingHeader(result.response, runtime, new URL(request.url).pathname);
+  return result;
+});
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [indexingMiddleware, errorMiddleware, csrfMiddleware],
   functionMiddleware: [attachSupabaseAuth],
 }));

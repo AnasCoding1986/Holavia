@@ -187,6 +187,16 @@ describe("Public article privacy and loading", () => {
     expect(list.rows[0]).not.toHaveProperty("body_json");
     publishedOnly(requests);
   });
+  it("article SEO uses excerpt or 155 body-text characters without returning body_text", async () => {
+    const { client } = fixture([
+      article("excerpt", "published", { excerpt: "Actual excerpt", body_text: "ignored body" }),
+      article("fallback", "published", { excerpt: null, body_text: "b".repeat(200) }),
+    ]);
+    expect((await readArticle(client, "excerpt")).article.meta_description).toBe("Actual excerpt");
+    const result = (await readArticle(client, "fallback")).article;
+    expect(result.meta_description).toBe("b".repeat(155));
+    expect(result).not.toHaveProperty("body_text");
+  });
   it("ranks title relevance ahead of an excerpt match before pagination", async () => {
     const { client } = fixture([
       article("excerpt-match", "published", {

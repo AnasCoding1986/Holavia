@@ -15,7 +15,11 @@ export type PublicCard = Pick<
   "id" | "slug" | "title" | "excerpt" | "published_at" | "reading_time_minutes" | "topic_id"
 > & { topic: PublicTopic | null; cover: PublicImage | null };
 export type PublicList = { rows: PublicCard[]; total: number; page: number; pageSize: number };
-export type PublicArticle = PublicCard & { body_html: string; updated_at: string };
+export type PublicArticle = PublicCard & {
+  body_html: string;
+  updated_at: string;
+  meta_description: string;
+};
 
 export const PUBLIC_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=86400";
 export function safePage(value: unknown) {
@@ -62,23 +66,4 @@ export function socialLinks(value: PublicSettings["social_links"]) {
       return [];
     }
   });
-}
-export function publicHead(title: string, description: string, image?: string, noindex = false) {
-  return {
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      ...(image?.startsWith("https://")
-        ? [
-            { property: "og:image", content: image },
-            { name: "twitter:image", content: image },
-          ]
-        : []),
-      ...(noindex ? [{ name: "robots", content: "noindex, follow" }] : []),
-    ],
-  };
 }

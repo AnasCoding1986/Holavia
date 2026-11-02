@@ -78,3 +78,11 @@ Verified real published reading, body SSR, copy link/toast, search and phone men
 - [x] Tests (79 passing)
 
 Not exercised end to end: owner sign-in is unavailable in the sandbox (external Supabase).
+
+# Public SEO and share cards
+
+- [x] Add server-origin indexing gate, public metadata and absolute share cards
+- [x] Test indexing, canonical, description, picture and article date rules (96 tests pass)
+- [x] Verify real home/article heads and all tests; report full head output
+
+SITE_URL remains unset for production setup on Vercel. Real public SSR and home→article→home metadata verified. Out-of-range /articles?page=2 currently returns the pre-existing Supabase PGRST103 error with only one published article; left unchanged because pagination is outside this task.

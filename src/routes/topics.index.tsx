@@ -2,7 +2,8 @@ import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tan
 import { ReaderList } from "@/components/public/reader-list";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { publicHead, safePage } from "@/lib/public-types";
+import { safePage } from "@/lib/public-types";
+import { readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/topics/")({
   validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({
     page: safePage(search.page),
@@ -13,7 +14,14 @@ export const Route = createFileRoute("/topics/")({
     await context.queryClient.ensureQueryData(settingsQuery);
     return context.queryClient.ensureQueryData(readerQuery("topics", deps));
   },
-  head: () => publicHead("Topics · Holavia", "Explore Holavia notes by topic.", undefined, false),
+  head: ({ loaderData, match }) =>
+    readerHead({
+      seo: loaderData?.seo,
+      path: "/topics",
+      page: match.loaderDeps.page,
+      title: "Topics · Holavia",
+      description: "Explore Holavia notes by topic.",
+    }),
   component: ReaderListPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

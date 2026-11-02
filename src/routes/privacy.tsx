@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ReaderPage } from "@/components/public/reader-page";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { publicHead } from "@/lib/public-types";
-import { resolveMediaUrl, mediaPath, defaultWidth } from "@/lib/media";
+import { readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/privacy")({
   loader: async ({ context }) => {
     const settings = await context.queryClient.ensureQueryData(settingsQuery);
@@ -13,11 +12,14 @@ export const Route = createFileRoute("/privacy")({
     return { page, profile: settings.profile };
   },
   head: ({ loaderData }) =>
-    publicHead(
-      `${loaderData?.page.kind === "page" ? loaderData.page.title : "Privacy"} · Holavia`,
-      "Privacy information for Holavia readers.",
-      undefined,
-    ),
+    readerHead({
+      seo: loaderData?.page.seo,
+      path: "/privacy",
+      title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "Privacy"} · Holavia`,
+      description:
+        (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") ||
+        "Privacy information for Holavia readers.",
+    }),
   component: StaticReaderPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,
