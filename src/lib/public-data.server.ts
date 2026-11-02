@@ -4,6 +4,8 @@ import type { Database } from "@/integrations/supabase/types";
 import type { PublicCard, PublicList } from "@/lib/public-types";
 import { safePage } from "@/lib/public-types";
 import { sanitizeArticleHtml } from "@/lib/sanitize-article";
+import { metaDescription } from "@/lib/public-seo";
+import sanitizeHtml from "sanitize-html";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -96,6 +98,13 @@ export async function readTopics(client: Client) {
   fail(error);
   return data ?? [];
 }
+export async function readShareSettings(client: Client) {
+  const { data, error } = await client.from("site_settings")
+    .select(`tagline,share:images!site_settings_default_share_image_id_fkey(${IMAGE})`)
+    .eq("id", 1).maybeSingle();
+  fail(error);
+  return data ?? { tagline: null, share: null };
+}
 export async function readList(
   client: Client,
   options: { page?: number; pageSize?: number; topicId?: string; excludeId?: string } = {},
@@ -136,13 +145,14 @@ export async function readHome(client: Client, page: number) {
 export async function readArticle(client: Client, slug: string) {
   const { data, error } = await client
     .from("articles")
-    .select(`${CARD},body_html,updated_at`)
+    .select(`${CARD},body_html,body_text,updated_at`)
     .eq("status", "published")
     .eq("slug", slug)
     .maybeSingle();
   fail(error);
   if (!data) throw notFound();
-  const article = { ...data, body_html: sanitizeArticleHtml(data.body_html) };
+  const { body_text, ...fields } = data;
+  const article = { ...fields, body_html: sanitizeArticleHtml(data.body_html), meta_description: data.excerpt?.trim() || metaDescription(body_text) };
   const related = await readList(client, {
     topicId: data.topic_id,
     excludeId: data.id,
@@ -198,7 +208,8 @@ export async function readPage(client: Client, slug: string) {
     .maybeSingle();
   fail(error);
   if (!data) throw notFound();
-  return { ...data, body_html: sanitizeArticleHtml(data.body_html) };
+  const plain = sanitizeHtml(data.body_html.replace(/<\/[^>]+>/g, " </p>"), { allowedTags: [], allowedAttributes: {}, parser: { decodeEntities: true } });
+  return { ...data, body_html: sanitizeArticleHtml(data.body_html), meta_description: metaDescription(plain.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")) };
 }
 
 /** Existing websearch index determines matching; title/excerpt weights order relevance without a new SQL function. */

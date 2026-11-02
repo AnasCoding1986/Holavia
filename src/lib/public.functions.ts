@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getRequest } from "@tanstack/react-start/server";
 import { safePage } from "@/lib/public-types";
+import { siteRuntime } from "@/lib/public-seo";
 
 // Imports remain inside handlers: the browser receives only RPC stubs, never database or sanitizer code.
 export const publicSettingsFn = createServerFn({ method: "GET" }).handler(async () => {
@@ -20,32 +21,36 @@ export const publicReaderFn = createServerFn({ method: "GET" })
     const api = await import("@/lib/public-data.server");
     const client = api.publicClient();
     const page = safePage(data.page);
+    const seo = { ...siteRuntime(getRequest().url, process.env["SITE_URL"]), ...(await api.readShareSettings(client)) };
     switch (data.kind) {
       case "home":
         return {
           kind: "home" as const,
+          seo,
           ...(await api.readHome(client, page)),
           topics: await api.readTopics(client),
         };
       case "articles":
-        return { kind: "articles" as const, list: await api.readList(client, { page }) };
+        return { kind: "articles" as const, seo, list: await api.readList(client, { page }) };
       case "article":
         return {
           kind: "article" as const,
+          seo,
           origin: new URL(getRequest().url).origin,
           ...(await api.readArticle(client, data.slug)),
         };
       case "topics":
-        return { kind: "topics" as const, topics: await api.readTopicCounts(client) };
+        return { kind: "topics" as const, seo, topics: await api.readTopicCounts(client) };
       case "topic":
-        return { kind: "topic" as const, ...(await api.readTopic(client, data.slug, page)) };
+        return { kind: "topic" as const, seo, ...(await api.readTopic(client, data.slug, page)) };
       case "search":
         return {
           kind: "search" as const,
+          seo,
           q: data.q,
           list: await api.readSearch(client, data.q, page),
         };
       case "page":
-        return { kind: "page" as const, ...(await api.readPage(client, data.slug)) };
+        return { kind: "page" as const, seo, ...(await api.readPage(client, data.slug)) };
     }
   });

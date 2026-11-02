@@ -18,6 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ReaderShell } from "@/components/public/reader-shell";
 import { ReaderPending } from "@/components/public/reader-common";
 import { isReaderPath } from "@/lib/public-path";
+import { siteRuntimeFn } from "@/lib/seo.functions";
 
 function NotFoundComponent() {
   return (
@@ -80,10 +81,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  loader: () => siteRuntimeFn(),
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      ...(!loaderData?.indexable ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { title: "Holavia — Calm notes on food, sleep, mind and movement" },
       {
         name: "description",

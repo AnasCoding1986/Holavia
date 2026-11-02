@@ -15,6 +15,7 @@
 - Never import `client.server` (enforced by ESLint): the app must not use the service-role key.
 - Public leaf loaders prime TanStack Query through anonymous public server functions; the root wraps only reader paths in the reader shell, keeping dashboard presentation unchanged.
 - Public data helpers live in public-data.server.ts and are dynamically imported inside RPC handlers so the anonymous client and sanitizer stay server-only.
+- Public SEO is assembled in public-seo.ts from server-returned request/runtime and anonymous share-image data; leaf routes own canonical and image tags, and request middleware enforces the indexing header.
 - Cache only allowlisted successful public HTML without Set-Cookie; never cache authentication, dashboard, RPC or error responses.
 - Search uses the existing English websearch index for matching and application title/excerpt relevance before pagination because no ranking RPC exists and schema changes are forbidden.
 - Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
