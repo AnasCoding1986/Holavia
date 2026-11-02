@@ -11,9 +11,11 @@ export const Route = createFileRoute("/articles/$slug")({
   head: ({ loaderData, params }) => {
     const article = loaderData?.kind === "article" ? loaderData.article : null;
     return readerHead({
-      seo: loaderData?.seo, path: `/articles/${encodeURIComponent(params.slug)}`,
+      seo: loaderData?.seo,
+      path: `/articles/${encodeURIComponent(params.slug)}`,
       title: article ? `${article.title} · Holavia` : "Unavailable · Holavia",
-      description: article?.meta_description || "A Holavia note on everyday wellbeing.", article,
+      description: article?.meta_description || "A Holavia note on everyday wellbeing.",
+      article,
     });
   },
   component: ArticleReaderPage,

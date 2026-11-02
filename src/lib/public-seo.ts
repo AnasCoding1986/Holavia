@@ -6,8 +6,11 @@ export function siteRuntime(requestUrl: string, siteUrl?: string) {
   let configured: URL | undefined;
   try {
     const url = new URL(siteUrl ?? "");
-    if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) configured = url;
-  } catch { /* An absent or invalid deployment URL must never allow indexing. */ }
+    if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password)
+      configured = url;
+  } catch {
+    /* An absent or invalid deployment URL must never allow indexing. */
+  }
   return {
     origin: configured?.origin ?? request.origin,
     indexable: !!configured && configured.host === request.host,
@@ -33,11 +36,16 @@ export function shareImage(origin: string, image?: PublicImage | null) {
     return {
       url: new URL(mediaPath(image.storage_path, width), origin).href,
       width,
-      height: Math.max(1, Math.round(image.height * width / image.width)),
+      height: Math.max(1, Math.round((image.height * width) / image.width)),
       alt: image.alt_text || "Holavia picture",
     };
   }
-  return { url: new URL("/og-default.png", origin).href, width: 1200, height: 630, alt: "Holavia — Food, sleep, mind and movement" };
+  return {
+    url: new URL("/og-default.png", origin).href,
+    width: 1200,
+    height: 630,
+    alt: "Holavia — Food, sleep, mind and movement",
+  };
 }
 
 export type ReaderSeo = SeoRuntime & { tagline: string | null; share: PublicImage | null };
@@ -59,7 +67,9 @@ export function readerHead(options: {
       { title },
       { name: "description", content: description },
       { name: "theme-color", content: "#F6F2E6" },
-      ...(!seo.indexable || options.noindex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
+      ...(!seo.indexable || options.noindex
+        ? [{ name: "robots", content: "noindex, nofollow" }]
+        : []),
       { property: "og:site_name", content: "Holavia" },
       { property: "og:type", content: article ? "article" : "website" },
       { property: "og:title", content: title },
@@ -76,10 +86,13 @@ export function readerHead(options: {
       { name: "twitter:url", content: url },
       { name: "twitter:image", content: image.url },
       { name: "twitter:image:alt", content: image.alt },
-      ...(article?.published_at ? [{ property: "article:published_time", content: article.published_at }] : []),
+      ...(article?.published_at
+        ? [{ property: "article:published_time", content: article.published_at }]
+        : []),
       ...(article?.topic ? [{ property: "article:section", content: article.topic.name }] : []),
       ...(article && showUpdatedDate(article.published_at, article.updated_at)
-        ? [{ property: "article:modified_time", content: article.updated_at }] : []),
+        ? [{ property: "article:modified_time", content: article.updated_at }]
+        : []),
     ],
     links: [{ rel: "canonical", href: url }],
   };

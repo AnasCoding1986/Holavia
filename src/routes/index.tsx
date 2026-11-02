@@ -15,11 +15,14 @@ export const Route = createFileRoute("/")({
     await context.queryClient.ensureQueryData(settingsQuery);
     return context.queryClient.ensureQueryData(readerQuery("home", deps));
   },
-  head: ({ loaderData, match }) => readerHead({
-    seo: loaderData?.seo, path: "/", page: match.loaderDeps.page,
-    title: `Holavia — ${loaderData?.seo.tagline?.trim() || "Food, sleep, mind and movement"}`,
-    description: "Calm, practical notes on food, sleep, mind and movement.",
-  }),
+  head: ({ loaderData, match }) =>
+    readerHead({
+      seo: loaderData?.seo,
+      path: "/",
+      page: match.loaderDeps.page,
+      title: `Holavia — ${loaderData?.seo.tagline?.trim() || "Food, sleep, mind and movement"}`,
+      description: "Calm, practical notes on food, sleep, mind and movement.",
+    }),
   component: HomePage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

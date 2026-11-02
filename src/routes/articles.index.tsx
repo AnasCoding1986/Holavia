@@ -14,10 +14,14 @@ export const Route = createFileRoute("/articles/")({
     await context.queryClient.ensureQueryData(settingsQuery);
     return context.queryClient.ensureQueryData(readerQuery("articles", deps));
   },
-  head: ({ loaderData, match }) => readerHead({
-    seo: loaderData?.seo, path: "/articles", page: match.loaderDeps.page,
-    title: "Articles · Holavia", description: "Notes on food, sleep, mind and movement.",
-  }),
+  head: ({ loaderData, match }) =>
+    readerHead({
+      seo: loaderData?.seo,
+      path: "/articles",
+      page: match.loaderDeps.page,
+      title: "Articles · Holavia",
+      description: "Notes on food, sleep, mind and movement.",
+    }),
   component: ReaderListPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

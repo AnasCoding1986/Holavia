@@ -11,11 +11,15 @@ export const Route = createFileRoute("/privacy")({
     );
     return { page, profile: settings.profile };
   },
-  head: ({ loaderData }) => readerHead({
-    seo: loaderData?.page.seo, path: "/privacy",
-    title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "Privacy"} · Holavia`,
-    description: (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") || "Privacy information for Holavia readers.",
-  }),
+  head: ({ loaderData }) =>
+    readerHead({
+      seo: loaderData?.page.seo,
+      path: "/privacy",
+      title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "Privacy"} · Holavia`,
+      description:
+        (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") ||
+        "Privacy information for Holavia readers.",
+    }),
   component: StaticReaderPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

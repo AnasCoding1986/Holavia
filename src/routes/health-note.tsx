@@ -11,11 +11,15 @@ export const Route = createFileRoute("/health-note")({
     );
     return { page, profile: settings.profile };
   },
-  head: ({ loaderData }) => readerHead({
-    seo: loaderData?.page.seo, path: "/health-note",
-    title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "Health note"} · Holavia`,
-    description: (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") || "Health information and medical advice disclaimer for Holavia.",
-  }),
+  head: ({ loaderData }) =>
+    readerHead({
+      seo: loaderData?.page.seo,
+      path: "/health-note",
+      title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "Health note"} · Holavia`,
+      description:
+        (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") ||
+        "Health information and medical advice disclaimer for Holavia.",
+    }),
   component: StaticReaderPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

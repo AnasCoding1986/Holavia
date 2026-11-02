@@ -21,7 +21,10 @@ export const publicReaderFn = createServerFn({ method: "GET" })
     const api = await import("@/lib/public-data.server");
     const client = api.publicClient();
     const page = safePage(data.page);
-    const seo = { ...siteRuntime(getRequest().url, process.env["SITE_URL"]), ...(await api.readShareSettings(client)) };
+    const seo = {
+      ...siteRuntime(getRequest().url, process.env["SITE_URL"]),
+      ...(await api.readShareSettings(client)),
+    };
     switch (data.kind) {
       case "home":
         return {

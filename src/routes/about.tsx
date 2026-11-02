@@ -9,11 +9,15 @@ export const Route = createFileRoute("/about")({
     const page = await context.queryClient.ensureQueryData(readerQuery("page", { slug: "about" }));
     return { page, profile: settings.profile };
   },
-  head: ({ loaderData }) => readerHead({
-    seo: loaderData?.page.seo, path: "/about",
-    title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "About"} · Holavia`,
-    description: (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") || "About Holavia and its notes on everyday wellbeing.",
-  }),
+  head: ({ loaderData }) =>
+    readerHead({
+      seo: loaderData?.page.seo,
+      path: "/about",
+      title: `${loaderData?.page.kind === "page" ? loaderData.page.title : "About"} · Holavia`,
+      description:
+        (loaderData?.page.kind === "page" ? loaderData.page.meta_description : "") ||
+        "About Holavia and its notes on everyday wellbeing.",
+    }),
   component: StaticReaderPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,

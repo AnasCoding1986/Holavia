@@ -188,7 +188,10 @@ describe("Public article privacy and loading", () => {
     publishedOnly(requests);
   });
   it("article SEO uses excerpt or 155 body-text characters without returning body_text", async () => {
-    const { client } = fixture([article("excerpt", "published", { excerpt: "Actual excerpt", body_text: "ignored body" }), article("fallback", "published", { excerpt: null, body_text: "b".repeat(200) })]);
+    const { client } = fixture([
+      article("excerpt", "published", { excerpt: "Actual excerpt", body_text: "ignored body" }),
+      article("fallback", "published", { excerpt: null, body_text: "b".repeat(200) }),
+    ]);
     expect((await readArticle(client, "excerpt")).article.meta_description).toBe("Actual excerpt");
     const result = (await readArticle(client, "fallback")).article;
     expect(result.meta_description).toBe("b".repeat(155));

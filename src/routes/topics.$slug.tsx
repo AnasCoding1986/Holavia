@@ -16,10 +16,20 @@ export const Route = createFileRoute("/topics/$slug")({
       readerQuery("topic", { ...deps, slug: params.slug }),
     );
   },
-  head: ({ loaderData, match, params }) => readerHead({
-    seo: loaderData?.seo, path: `/topics/${encodeURIComponent(params.slug)}`, page: match.loaderDeps.page,
-    title: loaderData?.kind === "topic" ? `${loaderData.topic.name} · Holavia` : "Unavailable · Holavia", description: loaderData?.kind === "topic" ? `Holavia notes on ${loaderData.topic.name.toLowerCase()}.` : "Notes from this Holavia topic.",
-  }),
+  head: ({ loaderData, match, params }) =>
+    readerHead({
+      seo: loaderData?.seo,
+      path: `/topics/${encodeURIComponent(params.slug)}`,
+      page: match.loaderDeps.page,
+      title:
+        loaderData?.kind === "topic"
+          ? `${loaderData.topic.name} · Holavia`
+          : "Unavailable · Holavia",
+      description:
+        loaderData?.kind === "topic"
+          ? `Holavia notes on ${loaderData.topic.name.toLowerCase()}.`
+          : "Notes from this Holavia topic.",
+    }),
   component: ReaderListPage,
   pendingMs: 0,
   pendingComponent: ReaderPending,
