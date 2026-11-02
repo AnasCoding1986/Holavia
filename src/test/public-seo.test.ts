@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalUrl, metaDescription, readerHead, shareImage, siteRuntime } from "@/lib/public-seo";
+import { applyIndexingHeader, canonicalUrl, metaDescription, readerHead, shareImage, siteRuntime } from "@/lib/public-seo";
 import type { PublicArticle, PublicImage } from "@/lib/public-types";
 
 const origin = "https://holavia.example";
@@ -10,6 +10,19 @@ function values(head: ReturnType<typeof readerHead>) {
   return Object.fromEntries(head.meta.map((tag) => ["property" in tag ? tag.property : "name" in tag ? tag.name : "title", "content" in tag ? tag.content : tag.title]));
 }
 describe("Production indexing and canonical rules", () => {
+  it("sets X-Robots-Tag noindex for nonproduction pages and search only", () => {
+    for (const path of ["/", "/articles/note", "/login", "/dashboard/topics"]) {
+      const response = new Response("page");
+      applyIndexingHeader(response, siteRuntime(`${origin}${path}`), path);
+      expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+    }
+    const search = new Response("search");
+    applyIndexingHeader(search, siteRuntime(origin, origin), "/search");
+    expect(search.headers.get("X-Robots-Tag")).toBe("noindex");
+    const home = new Response("home");
+    applyIndexingHeader(home, siteRuntime(origin, origin), "/");
+    expect(home.headers.has("X-Robots-Tag")).toBe(false);
+  });
   it("blocks indexing when SITE_URL is absent or invalid", () => {
     expect(siteRuntime(`${origin}/`).indexable).toBe(false);
     expect(siteRuntime(`${origin}/`, "not-a-url").indexable).toBe(false);
