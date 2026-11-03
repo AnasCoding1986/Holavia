@@ -101,11 +101,11 @@ export async function readTopics(client: Client) {
 export async function readShareSettings(client: Client) {
   const { data, error } = await client
     .from("site_settings")
-    .select(`tagline,share:images!site_settings_default_share_image_id_fkey(${IMAGE})`)
+    .select(`blog_title,tagline,share:images!site_settings_default_share_image_id_fkey(${IMAGE})`)
     .eq("id", 1)
     .maybeSingle();
   fail(error);
-  return data ?? { tagline: null, share: null };
+  return data ?? { blog_title: "Holavia", tagline: null, share: null };
 }
 export async function readList(
   client: Client,
@@ -278,4 +278,23 @@ export async function readSearch(client: Client, q: string, page: number): Promi
     page,
     pageSize: 12,
   };
+}
+
+/** Published-only sitemap source, read in pages so large blogs are complete; failures throw. */
+export async function readSitemapEntries(client: Client) {
+  const topics = await readTopics(client);
+  const articles: { slug: string; updated_at: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await client
+      .from("articles")
+      .select("slug,updated_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .order("id")
+      .range(from, from + 999);
+    fail(error);
+    articles.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  return { topics: topics.map((t) => ({ slug: t.slug })), articles };
 }

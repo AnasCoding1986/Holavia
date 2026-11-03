@@ -48,7 +48,11 @@ export function shareImage(origin: string, image?: PublicImage | null) {
   };
 }
 
-export type ReaderSeo = SeoRuntime & { tagline: string | null; share: PublicImage | null };
+export type ReaderSeo = SeoRuntime & {
+  blog_title?: string | null;
+  tagline: string | null;
+  share: PublicImage | null;
+};
 export function readerHead(options: {
   seo?: ReaderSeo | undefined;
   path: string;
@@ -57,6 +61,7 @@ export function readerHead(options: {
   description: string;
   article?: PublicArticle | null;
   noindex?: boolean;
+  jsonLd?: (seo: ReaderSeo, url: string) => unknown[];
 }) {
   const { seo, path, page, title, description, article } = options;
   if (!seo) return { meta: [{ title }, { name: "robots", content: "noindex, nofollow" }] };
@@ -95,9 +100,145 @@ export function readerHead(options: {
         : []),
     ],
     links: [{ rel: "canonical", href: url }],
+    scripts: (options.jsonLd?.(seo, url) ?? []).map((data) => ({
+      type: "application/ld+json",
+      children: jsonLdText(data),
+    })),
   };
 }
 
 export function metaDescription(text: string) {
   return text.replace(/\s+/g, " ").trim().slice(0, 155);
+}
+
+/** JSON for a script tag: escapes <, >, & and line separators so content can never close the tag. */
+export function jsonLdText(data: unknown) {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+const blogName = (seo: ReaderSeo) => seo.blog_title?.trim() || "Holavia";
+
+export function websiteLd(seo: ReaderSeo) {
+  const url = canonicalUrl(seo.origin, "/");
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: blogName(seo),
+    url,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${seo.origin}/search?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+export function breadcrumbLd(seo: ReaderSeo, items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: canonicalUrl(seo.origin, item.path),
+    })),
+  };
+}
+
+export function blogPostingLd(
+  seo: ReaderSeo,
+  url: string,
+  article: PublicArticle,
+  description: string,
+) {
+  const org = { "@type": "Organization", name: blogName(seo), url: canonicalUrl(seo.origin, "/") };
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description,
+    image: shareImage(seo.origin, article.cover ?? seo.share).url,
+    ...(article.published_at ? { datePublished: article.published_at } : {}),
+    dateModified: article.updated_at,
+    author: org,
+    publisher: {
+      ...org,
+      logo: { "@type": "ImageObject", url: new URL("/icon-512.png", seo.origin).href },
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  };
+}
+
+export function articleLd(
+  seo: ReaderSeo,
+  url: string,
+  article: PublicArticle,
+  description: string,
+) {
+  const crumbs = [{ name: "Home", path: "/" }];
+  if (article.topic)
+    crumbs.push({
+      name: article.topic.name,
+      path: `/topics/${encodeURIComponent(article.topic.slug)}`,
+    });
+  crumbs.push({ name: article.title, path: `/articles/${encodeURIComponent(article.slug)}` });
+  return [blogPostingLd(seo, url, article, description), breadcrumbLd(seo, crumbs)];
+}
+
+const xml = (v: string) =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export const STATIC_SITEMAP_PATHS = [
+  "/",
+  "/articles",
+  "/topics",
+  "/about",
+  "/contact",
+  "/health-note",
+  "/privacy",
+];
+
+/** Callers pass published articles only; lastmod is the article's own content timestamp. */
+export function sitemapXml(
+  origin: string,
+  data: { topics: { slug: string }[]; articles: { slug: string; updated_at: string }[] },
+) {
+  const urls = [
+    ...STATIC_SITEMAP_PATHS.map((p) => ({ loc: canonicalUrl(origin, p) })),
+    ...data.topics.map((t) => ({
+      loc: canonicalUrl(origin, `/topics/${encodeURIComponent(t.slug)}`),
+    })),
+    ...data.articles.map((a) => ({
+      loc: canonicalUrl(origin, `/articles/${encodeURIComponent(a.slug)}`),
+      lastmod: a.updated_at,
+    })),
+  ];
+  const body = urls
+    .map(
+      (u) =>
+        `  <url><loc>${xml(u.loc)}</loc>${"lastmod" in u && u.lastmod ? `<lastmod>${xml(u.lastmod)}</lastmod>` : ""}</url>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+}
+
+export function robotsTxt(runtime: SeoRuntime) {
+  if (!runtime.indexable) return "User-agent: *\nDisallow: /\n";
+  return [
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /dashboard",
+    "Disallow: /login",
+    "Disallow: /reset-password",
+    "Disallow: /search",
+    "",
+    `Sitemap: ${new URL("/sitemap.xml", runtime.origin).href}`,
+    "",
+  ].join("\n");
 }

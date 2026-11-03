@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ReaderArticle } from "@/components/public/reader-article";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { readerHead } from "@/lib/public-seo";
+import { articleLd, readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/articles/$slug")({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(settingsQuery);
@@ -10,12 +10,14 @@ export const Route = createFileRoute("/articles/$slug")({
   },
   head: ({ loaderData, params }) => {
     const article = loaderData?.kind === "article" ? loaderData.article : null;
+    const description = article?.meta_description || "A Holavia note on everyday wellbeing.";
     return readerHead({
       seo: loaderData?.seo,
       path: `/articles/${encodeURIComponent(params.slug)}`,
       title: article ? `${article.title} · Holavia` : "Unavailable · Holavia",
-      description: article?.meta_description || "A Holavia note on everyday wellbeing.",
+      description,
       article,
+      ...(article ? { jsonLd: (seo, url) => articleLd(seo, url, article, description) } : {}),
     });
   },
   component: ArticleReaderPage,

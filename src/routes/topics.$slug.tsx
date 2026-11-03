@@ -3,7 +3,7 @@ import { ReaderList } from "@/components/public/reader-list";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
 import { safePage } from "@/lib/public-types";
-import { readerHead } from "@/lib/public-seo";
+import { breadcrumbLd, readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/topics/$slug")({
   validateSearch: (search: { page?: unknown } & SearchSchemaInput) => ({
     page: safePage(search.page),
@@ -29,6 +29,19 @@ export const Route = createFileRoute("/topics/$slug")({
         loaderData?.kind === "topic"
           ? `Holavia notes on ${loaderData.topic.name.toLowerCase()}.`
           : "Notes from this Holavia topic.",
+      ...(loaderData?.kind === "topic"
+        ? {
+            jsonLd: (seo) => [
+              breadcrumbLd(seo, [
+                { name: "Home", path: "/" },
+                {
+                  name: loaderData.topic.name,
+                  path: `/topics/${encodeURIComponent(loaderData.topic.slug)}`,
+                },
+              ]),
+            ],
+          }
+        : {}),
     }),
   component: ReaderListPage,
   pendingMs: 0,
