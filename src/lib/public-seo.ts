@@ -209,7 +209,7 @@ export function sitemapXml(
   origin: string,
   data: { topics: { slug: string }[]; articles: { slug: string; updated_at: string }[] },
 ) {
-  const urls = [
+  const urls: { loc: string; lastmod?: string }[] = [
     ...STATIC_SITEMAP_PATHS.map((p) => ({ loc: canonicalUrl(origin, p) })),
     ...data.topics.map((t) => ({
       loc: canonicalUrl(origin, `/topics/${encodeURIComponent(t.slug)}`),
@@ -222,7 +222,7 @@ export function sitemapXml(
   const body = urls
     .map(
       (u) =>
-        `  <url><loc>${xml(u.loc)}</loc>${"lastmod" in u && u.lastmod ? `<lastmod>${xml(u.lastmod)}</lastmod>` : ""}</url>`,
+        `  <url><loc>${xml(u.loc)}</loc>${u.lastmod ? `<lastmod>${xml(u.lastmod)}</lastmod>` : ""}</url>`,
     )
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
