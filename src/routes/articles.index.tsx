@@ -1,4 +1,9 @@
-import { createFileRoute, notFound, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  notFound,
+  stripSearchParams,
+  type SearchSchemaInput,
+} from "@tanstack/react-router";
 import { ReaderList } from "@/components/public/reader-list";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
