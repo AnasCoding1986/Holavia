@@ -82,7 +82,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => siteRuntimeFn(),
   head: ({ loaderData, matches }) => {
-    const missing = matches.some((m) => m.status === "notFound" || ("globalNotFound" in m && m.globalNotFound === true));
+    // Only the root matched: an unknown URL.
+    const missing = matches.length === 1 || matches.some((m) => m.status === "notFound");
     const failed = matches.some((m) => m.status === "error");
     const fallback = missing
       ? unavailableHead(
