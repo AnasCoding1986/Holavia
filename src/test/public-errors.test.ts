@@ -70,6 +70,6 @@ describe("public error pages", () => {
       property: "og:image",
       content: "https://holavia.example/og-default.png",
     });
-    expect(meta.some((m) => m.title?.startsWith("Holavia —"))).toBe(false);
+    expect(meta.some((m) => m["title"]?.startsWith("Holavia —"))).toBe(false);
   });
 });
