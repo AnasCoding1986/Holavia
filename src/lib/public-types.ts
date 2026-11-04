@@ -26,6 +26,10 @@ export function safePage(value: unknown) {
   const page = Number(value);
   return Number.isSafeInteger(page) && page > 0 ? Math.min(page, 10000) : 1;
 }
+/** A requested page after the last one (page 1 is always valid, even when empty). */
+export function isPastLastPage(list: { page: number; rows: unknown[] }) {
+  return list.page > 1 && list.rows.length === 0;
+}
 export function showUpdatedDate(published: string | null, updated: string) {
   return published !== null && Date.parse(updated) - Date.parse(published) > 3600000;
 }

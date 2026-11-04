@@ -180,12 +180,17 @@ export function ReaderNotFound() {
       <p className="mt-6 text-muted-foreground">
         The note you're looking for may have moved. Find something new to read instead.
       </p>
-      <Button asChild className="mt-8">
-        <Link to="/articles">
-          Browse articles
-          <ArrowRight />
-        </Link>
-      </Button>
+      <div className="mt-8 flex flex-wrap gap-4">
+        <Button asChild>
+          <Link to="/articles">
+            Browse articles
+            <ArrowRight />
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/">Go home</Link>
+        </Button>
+      </div>
     </div>
   );
 }
