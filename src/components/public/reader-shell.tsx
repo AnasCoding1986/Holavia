@@ -28,7 +28,10 @@ export function ReaderSearch({ id = "reader-search" }: { id?: string }) {
       <label htmlFor={id} className="sr-only">
         Search articles
       </label>
-      <Input id={id} name="q" type="search" placeholder="Search notes…" maxLength={300} />
+      <Input id={id} name="q" type="search" placeholder="Search notes…" maxLength={300}
+        // Browser extensions (password managers, autofill) inject inline styles before hydration.
+        suppressHydrationWarning
+      />
       <Button size="icon" variant="ghost" type="submit" aria-label="Search">
         <Search />
       </Button>

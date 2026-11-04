@@ -1,8 +1,8 @@
-import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
+import { createFileRoute, notFound, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
 import { ReaderList } from "@/components/public/reader-list";
 import { ReaderPending, ReaderError, ReaderNotFound } from "@/components/public/reader-common";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { safePage } from "@/lib/public-types";
+import { isPastLastPage, safePage } from "@/lib/public-types";
 import { readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/search")({
   validateSearch: (search: { page?: unknown; q?: unknown } & SearchSchemaInput) => ({
@@ -13,7 +13,9 @@ export const Route = createFileRoute("/search")({
   loaderDeps: ({ search }) => ({ page: search.page, q: search.q }),
   loader: async ({ context, deps }) => {
     await context.queryClient.ensureQueryData(settingsQuery);
-    return context.queryClient.ensureQueryData(readerQuery("search", deps));
+    const data = await context.queryClient.ensureQueryData(readerQuery("search", deps));
+    if (data.kind === "search" && isPastLastPage(data.list)) throw notFound();
+    return data;
   },
   head: ({ loaderData, match }) =>
     readerHead({

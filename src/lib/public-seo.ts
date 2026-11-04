@@ -53,6 +53,23 @@ export type ReaderSeo = SeoRuntime & {
   tagline: string | null;
   share: PublicImage | null;
 };
+/** Head for missing or failed reader pages; the root head supplies the absolute default share image. */
+export function unavailableHead(
+  title = "Unavailable · Holavia",
+  description = "This Holavia page isn't available. Find something new to read on food, sleep, mind and movement.",
+) {
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { name: "robots", content: "noindex, nofollow" },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+    ],
+  };
+}
 export function readerHead(options: {
   seo?: ReaderSeo | undefined;
   path: string;
@@ -64,7 +81,7 @@ export function readerHead(options: {
   jsonLd?: (seo: ReaderSeo, url: string) => unknown[];
 }) {
   const { seo, path, page, title, description, article } = options;
-  if (!seo) return { meta: [{ title }, { name: "robots", content: "noindex, nofollow" }] };
+  if (!seo) return unavailableHead();
   const url = canonicalUrl(seo.origin, path, page);
   const image = shareImage(seo.origin, article?.cover ?? seo.share);
   return {

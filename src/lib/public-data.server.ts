@@ -120,6 +120,8 @@ export async function readList(
     .order("published_at", { ascending: false })
     .order("id")
     .range((page - 1) * pageSize, page * pageSize - 1);
+  // PostgREST answers a range past the last row with PGRST103; that is an empty page, not a failure.
+  if (error?.code === "PGRST103") return { rows: [], total: count ?? 0, page, pageSize };
   fail(error);
   return { rows: await cards(client, data ?? []), total: count ?? 0, page, pageSize };
 }
