@@ -6,8 +6,11 @@ import { siteRuntime } from "@/lib/public-seo";
 
 // Imports remain inside handlers: the browser receives only RPC stubs, never database or sanitizer code.
 export const publicSettingsFn = createServerFn({ method: "GET" }).handler(async () => {
-  const { publicClient, readSettings } = await import("@/lib/public-data.server");
-  return readSettings(publicClient());
+  const { publicClient, readSettings, readTopics } = await import("@/lib/public-data.server");
+  const client = publicClient();
+  // Topics ride along with settings so the header menu and home kicker always match the database.
+  const [settings, topics] = await Promise.all([readSettings(client), readTopics(client)]);
+  return { ...settings, topics };
 });
 const input = z.object({
   kind: z.enum(["home", "articles", "article", "topics", "topic", "search", "page"]),

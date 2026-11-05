@@ -49,12 +49,12 @@ export function ReaderList({
     );
   if (data.kind !== "articles" && data.kind !== "topic" && data.kind !== "search") return null;
   const title =
-    data.kind === "topic" ? data.topic.name : data.kind === "search" ? "Search" : "Articles";
+    data.kind === "topic" ? data.topic.name : data.kind === "search" ? "Search" : "Blog";
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
       <h1 className="text-h1">{title}</h1>
       {data.kind === "articles" && (
-        <p className="mt-4 text-muted-foreground">Notes on food, sleep, mind and movement.</p>
+        <p className="mt-4 text-muted-foreground">Notes on body, mind and soul.</p>
       )}
       {data.kind === "search" && (
         <>

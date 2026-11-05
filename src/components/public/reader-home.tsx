@@ -14,7 +14,7 @@ export function ReaderHome({ page }: { page: number }) {
       <section className="border-b border-border">
         <div className="relative mx-auto max-w-6xl overflow-hidden px-4 py-8 sm:px-8 md:py-16">
           <p className="text-sm font-medium uppercase text-terracotta-text">
-            Food · Sleep · Mind · Movement
+            {settings.topics.map((topic) => topic.name).join(" · ") || "Body · Mind · Soul"}
           </p>
           <h1 className="mt-4 text-h1">{settings.blog_title}</h1>
           <p className="mt-6 max-w-2xl font-serif text-h2">

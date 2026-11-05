@@ -28,7 +28,7 @@ export const Route = createFileRoute("/search")({
       path: "/search",
       page: match.loaderDeps.page,
       title: "Search · Holavia",
-      description: "Find a note on food, sleep, mind or movement.",
+      description: "Find a note on body, mind or soul.",
       noindex: true,
     }),
   component: ReaderListPage,

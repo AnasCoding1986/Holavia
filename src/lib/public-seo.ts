@@ -44,7 +44,7 @@ export function shareImage(origin: string, image?: PublicImage | null) {
     url: new URL("/og-default.png", origin).href,
     width: 1200,
     height: 630,
-    alt: "Holavia — Food, sleep, mind and movement",
+    alt: "Holavia — Body, mind and soul",
   };
 }
 
@@ -56,7 +56,7 @@ export type ReaderSeo = SeoRuntime & {
 /** Head for missing or failed reader pages; the root head supplies the absolute default share image. */
 export function unavailableHead(
   title = "Unavailable · Holavia",
-  description = "This Holavia page isn't available. Find something new to read on food, sleep, mind and movement.",
+  description = "This Holavia page isn't available. Find something new to read on body, mind and soul.",
 ) {
   return {
     meta: [
