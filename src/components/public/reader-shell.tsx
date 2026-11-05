@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Menu, Search, ArrowUpRight } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Menu, Search, ArrowUpRight, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "./reader-button";
 import { Input } from "@/components/ui/input";
@@ -17,8 +17,6 @@ import { settingsQuery } from "@/lib/public-query";
 import { socialLinks } from "@/lib/public-types";
 
 const nav = [
-  { to: "/articles", label: "Articles" },
-  { to: "/topics", label: "Topics" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
@@ -43,6 +41,73 @@ export function ReaderSearch({ id = "reader-search" }: { id?: string }) {
     </form>
   );
 }
+type NavTopic = { id: string; name: string; slug: string };
+function BlogMenu({ topics }: { topics: NavTopic[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onBlur={(e) => {
+        if (!ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <Button
+        ref={buttonRef}
+        variant="ghost"
+        className="px-2"
+        aria-expanded={open}
+        aria-controls="blog-menu"
+        onClick={() => setOpen(!open)}
+      >
+        Blog
+        <ChevronDown className="size-4" aria-hidden="true" />
+      </Button>
+      {open && (
+        <ul
+          id="blog-menu"
+          className="absolute left-0 top-full z-40 mt-2 flex min-w-48 flex-col gap-1 rounded-md border border-border bg-background p-2 shadow-soft"
+        >
+          {[{ id: "all", name: "All posts", slug: "" }, ...topics].map((topic) => (
+            <li key={topic.id}>
+              <Button asChild variant="ghost" className="w-full justify-start">
+                {topic.slug ? (
+                  <Link to="/topics/$slug" params={{ slug: topic.slug }} onClick={() => setOpen(false)}>
+                    {topic.name}
+                  </Link>
+                ) : (
+                  <Link to="/articles" onClick={() => setOpen(false)}>
+                    {topic.name}
+                  </Link>
+                )}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 export function ReaderShell({ children }: { children: ReactNode }) {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -65,6 +130,7 @@ export function ReaderShell({ children }: { children: ReactNode }) {
             <Logo size="md" />
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
+            <BlogMenu topics={settings.topics} />
             {nav.map(({ to, label }) => (
               <Button key={to} asChild variant="ghost" className="px-2">
                 <Link to={to} activeProps={{ className: "text-terracotta-text" }}>
@@ -99,6 +165,24 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                 </SheetTitle>
                 <SheetDescription className="sr-only">Reader navigation</SheetDescription>
                 <nav aria-label="Mobile navigation" className="mt-8 flex flex-col gap-4">
+                  <SheetClose asChild>
+                    <Button variant="ghost" className="justify-start" asChild>
+                      <Link to="/articles">Blog</Link>
+                    </Button>
+                  </SheetClose>
+                  <ul aria-label="Blog topics" className="-mt-2 flex flex-col gap-1 border-l border-border pl-4 ml-4">
+                    {settings.topics.map((topic) => (
+                      <li key={topic.id}>
+                        <SheetClose asChild>
+                          <Button variant="ghost" className="w-full justify-start" asChild>
+                            <Link to="/topics/$slug" params={{ slug: topic.slug }}>
+                              {topic.name}
+                            </Link>
+                          </Button>
+                        </SheetClose>
+                      </li>
+                    ))}
+                  </ul>
                   {nav.map(({ to, label }) => (
                     <SheetClose key={to} asChild>
                       <Button variant="ghost" className="justify-start" asChild>
@@ -125,7 +209,7 @@ export function ReaderShell({ children }: { children: ReactNode }) {
           <div>
             <p className="font-serif text-h3">{settings.blog_title}</p>
             <p className="mt-4 max-w-md text-muted-foreground">
-              {settings.footer_text || "Calm, practical notes on food, sleep, mind and movement."}
+              {settings.footer_text || "Calm, practical notes on body, mind and soul."}
             </p>
           </div>
           <div className="flex flex-col gap-4 md:items-end">

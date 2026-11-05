@@ -26,7 +26,7 @@ export const Route = createFileRoute("/articles/")({
       seo: loaderData?.seo,
       path: "/articles",
       page: match.loaderDeps.page,
-      title: "Articles · Holavia",
+      title: "Blog · Holavia",
       description: "Notes on body, mind and soul.",
     }),
   component: ReaderListPage,
