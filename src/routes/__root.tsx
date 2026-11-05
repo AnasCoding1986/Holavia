@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const fallback = missing
       ? unavailableHead(
           "Page not found · Holavia",
-          "This Holavia page isn't here. Browse calm notes on food, sleep, mind and movement.",
+          "This Holavia page isn't here. Browse calm notes on body, mind and soul.",
         )
       : failed
         ? unavailableHead(
@@ -103,20 +103,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         ...(!loaderData?.indexable ? [{ name: "robots", content: "noindex, nofollow" }] : []),
         ...(fallback?.meta ?? [
-          { title: "Holavia — Calm notes on food, sleep, mind and movement" },
+          { title: "Holavia — Calm notes on body, mind and soul" },
           {
             name: "description",
             content:
-              "Holavia is a calm, minimal health blog about food, sleep, mind and movement — unhurried notes without the hype.",
+              "Holavia is a calm, minimal health blog about body, mind and soul — unhurried notes without the hype.",
           },
           {
             property: "og:title",
-            content: "Holavia — Calm notes on food, sleep, mind and movement",
+            content: "Holavia — Calm notes on body, mind and soul",
           },
           {
             property: "og:description",
             content:
-              "Holavia is a calm, minimal health blog about food, sleep, mind and movement — unhurried notes without the hype.",
+              "Holavia is a calm, minimal health blog about body, mind and soul — unhurried notes without the hype.",
           },
         ]),
         { property: "og:type", content: "website" },
@@ -128,7 +128,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               { property: "og:image", content: share },
               { property: "og:image:width", content: "1200" },
               { property: "og:image:height", content: "630" },
-              { property: "og:image:alt", content: "Holavia — Food, sleep, mind and movement" },
+              { property: "og:image:alt", content: "Holavia — Body, mind and soul" },
               { name: "twitter:image", content: share },
             ]
           : []),
