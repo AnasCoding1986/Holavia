@@ -45,13 +45,12 @@ type NavTopic = { id: string; name: string; slug: string };
 function BlogMenu({ topics }: { topics: NavTopic[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        buttonRef.current?.focus();
+        ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
       }
     };
     const onPointer = (e: PointerEvent) => {
@@ -73,7 +72,6 @@ function BlogMenu({ topics }: { topics: NavTopic[] }) {
       }}
     >
       <Button
-        ref={buttonRef}
         variant="ghost"
         className="px-2"
         aria-expanded={open}
@@ -92,7 +90,11 @@ function BlogMenu({ topics }: { topics: NavTopic[] }) {
             <li key={topic.id}>
               <Button asChild variant="ghost" className="w-full justify-start">
                 {topic.slug ? (
-                  <Link to="/topics/$slug" params={{ slug: topic.slug }} onClick={() => setOpen(false)}>
+                  <Link
+                    to="/topics/$slug"
+                    params={{ slug: topic.slug }}
+                    onClick={() => setOpen(false)}
+                  >
                     {topic.name}
                   </Link>
                 ) : (
@@ -170,7 +172,10 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                       <Link to="/articles">Blog</Link>
                     </Button>
                   </SheetClose>
-                  <ul aria-label="Blog topics" className="-mt-2 flex flex-col gap-1 border-l border-border pl-4 ml-4">
+                  <ul
+                    aria-label="Blog topics"
+                    className="-mt-2 flex flex-col gap-1 border-l border-border pl-4 ml-4"
+                  >
                     {settings.topics.map((topic) => (
                       <li key={topic.id}>
                         <SheetClose asChild>
