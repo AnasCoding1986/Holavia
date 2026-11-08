@@ -11,7 +11,9 @@ export function ReaderPage({ slug }: { slug: string }) {
   const { data: settings } = useSuspenseQuery(settingsQuery);
   if (data.kind !== "page") return null;
   const links = socialLinks(settings.social_links);
-  const accessKey = usableAccessKey(import.meta.env.VITE_WEB3FORMS_ACCESS_KEY);
+  const accessKey = usableAccessKey(
+    import.meta.env["VITE_WEB3FORMS_ACCESS_KEY"] as string | undefined,
+  );
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
       <h1 className="text-h1">{data.title}</h1>

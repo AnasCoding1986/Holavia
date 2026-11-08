@@ -11,7 +11,8 @@ export function validateContact(v: ContactValues): ContactErrors {
   if (!name) e.name = "Please enter your name.";
   else if (name.length > 80) e.name = "Please keep your name under 80 characters.";
   if (!email) e.email = "Please enter your email.";
-  else if (email.length > 254 || !EMAIL_RE.test(email)) e.email = "Please enter a valid email address.";
+  else if (email.length > 254 || !EMAIL_RE.test(email))
+    e.email = "Please enter a valid email address.";
   if (!message) e.message = "Please write a message.";
   else if (message.length < 10) e.message = "Please write at least 10 characters.";
   else if (message.length > 2000) e.message = "Please keep your message under 2000 characters.";

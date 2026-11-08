@@ -158,7 +158,10 @@ export function ContactForm({ accessKey, email }: { accessKey: string; email: st
       </form>
       <p className="mt-6 text-sm text-muted-foreground">
         Your message is sent by email and is not stored on this site.{" "}
-        <Link to="/privacy" className="inline-flex min-h-11 items-center text-terracotta-text underline">
+        <Link
+          to="/privacy"
+          className="inline-flex min-h-11 items-center text-terracotta-text underline"
+        >
           Privacy
         </Link>
       </p>
