@@ -3,12 +3,17 @@ import { Picture } from "@/components/picture";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
 import { resolveMediaHtml } from "@/lib/media";
 import { socialLinks } from "@/lib/public-types";
+import { usableAccessKey } from "@/lib/contact-form";
+import { ContactForm } from "@/components/public/contact-form";
 
 export function ReaderPage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(readerQuery("page", { slug }));
   const { data: settings } = useSuspenseQuery(settingsQuery);
   if (data.kind !== "page") return null;
   const links = socialLinks(settings.social_links);
+  const accessKey = usableAccessKey(
+    import.meta.env["VITE_WEB3FORMS_ACCESS_KEY"] as string | undefined,
+  );
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
       <h1 className="text-h1">{data.title}</h1>
@@ -32,6 +37,9 @@ export function ReaderPage({ slug }: { slug: string }) {
         <p className="mt-8 text-muted-foreground">
           This page is being written. Please check back soon.
         </p>
+      )}
+      {slug === "contact" && accessKey && (
+        <ContactForm accessKey={accessKey} email={settings.contact_email || null} />
       )}
       {slug === "contact" && (
         <address className="mt-8 border-t border-border pt-8 not-italic">
