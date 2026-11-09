@@ -1,5 +1,4 @@
 <!-- LOVABLE:BEGIN -->
-
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -8,7 +7,6 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
-
 <!-- LOVABLE:END -->
 
 ## Rules
@@ -23,6 +21,7 @@
 - Search uses the existing English websearch index for matching and application title/excerpt relevance before pagination because no ranking RPC exists and schema changes are forbidden.
 - Public discovery reads reuse the published-only card projection with a three-row limit; title highlighting renders plain-text React segments and cover identities derive from slugs to keep SSR deterministic.
 - Public RSS uses paginated anonymous published-only reads; its XML serializer stays separate from database access so feed privacy and escaping are directly testable.
+- Share-image byte checks run only on the server against the configured storage origin and are cached per versioned image; unverified or oversized variants use the local default instead of claiming a size guarantee.
 - Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
 - `/admin` resolves access only on the client; public dashboard navigation checks the existing owner RPC after hydration in an uncached query and reserves space, keeping anonymous SSR cacheable and stable.
 
