@@ -77,14 +77,22 @@ describe("public error pages", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const discovery = { kind: "discovery", recent: [{ id: "published-note" }], topics: [] };
     const calls: unknown[] = [];
-    const context = { queryClient: { ensureQueryData: async (options: unknown) => {
-      calls.push(options);
-      return discovery;
-    } } };
+    const context = {
+      queryClient: {
+        ensureQueryData: async (options: unknown) => {
+          calls.push(options);
+          return discovery;
+        },
+      },
+    };
     const beforeLoad = rootRoute.options.beforeLoad as any;
-    expect(await beforeLoad({ context, matches: router.matchRoutes("/") })).toEqual({ discovery: undefined });
+    expect(await beforeLoad({ context, matches: router.matchRoutes("/") })).toEqual({
+      discovery: undefined,
+    });
     expect(calls).toHaveLength(0);
-    expect(await beforeLoad({ context, matches: router.matchRoutes("/missing") })).toEqual({ discovery });
+    expect(await beforeLoad({ context, matches: router.matchRoutes("/missing") })).toEqual({
+      discovery,
+    });
     expect(calls).toHaveLength(1);
   });
 });
