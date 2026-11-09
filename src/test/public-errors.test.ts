@@ -72,4 +72,19 @@ describe("public error pages", () => {
     });
     expect(meta.some((m) => m["title"]?.startsWith("Holavia —"))).toBe(false);
   });
+
+  it("primes recent-note data only for unknown URLs, never adds a home request", async () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const discovery = { kind: "discovery", recent: [{ id: "published-note" }], topics: [] };
+    const calls: unknown[] = [];
+    const context = { queryClient: { ensureQueryData: async (options: unknown) => {
+      calls.push(options);
+      return discovery;
+    } } };
+    const beforeLoad = rootRoute.options.beforeLoad as any;
+    expect(await beforeLoad({ context, matches: router.matchRoutes("/") })).toEqual({ discovery: undefined });
+    expect(calls).toHaveLength(0);
+    expect(await beforeLoad({ context, matches: router.matchRoutes("/missing") })).toEqual({ discovery });
+    expect(calls).toHaveLength(1);
+  });
 });
