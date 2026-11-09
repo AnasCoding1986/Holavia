@@ -25,7 +25,7 @@
 - Public RSS uses paginated anonymous published-only reads; its XML serializer stays separate from database access so feed privacy and escaping are directly testable.
 - Share-image byte checks run only on the server against the configured storage origin and are cached per versioned image; unverified or oversized variants use the local default instead of claiming a size guarantee.
 - Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
-- `/admin` resolves access only on the client; public dashboard navigation checks the existing owner RPC after hydration in an uncached query and reserves space, keeping anonymous SSR cacheable and stable.
+- `/admin` resolves access only on the client; the public reader shell performs no owner-session lookup and renders no management navigation, keeping reader presentation independent of authentication.
 
 ## Design system (Step 4)
 

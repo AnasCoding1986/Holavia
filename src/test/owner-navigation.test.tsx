@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { applyIndexingHeader } from "@/lib/public-seo";
@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("owner-only public navigation", () => {
+describe("public navigation without management links", () => {
   it("does not check the session or render an owner link before hydration", () => {
     renderShell();
     expect(fixture.check).not.toHaveBeenCalled();
@@ -46,22 +46,13 @@ describe("owner-only public navigation", () => {
     expect(screen.queryByRole("link", { name: /login|sign up/i })).toBeNull();
   });
 
-  it.each(["signed-out", "not-owner"])("hides the shortcut for %s visitors", async (status) => {
+  it.each(["signed-out", "not-owner", "owner"])("never exposes management links for %s", (status) => {
     fixture.hydrated = true;
     fixture.check.mockResolvedValue({ status });
     renderShell();
-    await waitFor(() => expect(fixture.check).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
-  });
-
-  it("shows the dashboard shortcut only after the owner check succeeds", async () => {
-    fixture.hydrated = true;
-    fixture.check.mockResolvedValue({ status: "owner", email: "" });
-    renderShell();
-    expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute(
-      "href",
-      "/dashboard",
-    );
+    expect(screen.queryByRole("link", { name: /login|sign up/i })).toBeNull();
+    expect(fixture.check).not.toHaveBeenCalled();
   });
 });
 

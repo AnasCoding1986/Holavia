@@ -129,3 +129,9 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 # Privacy page
 
 - [x] Fill Privacy page text (one row in pages)
+
+# Remove public owner navigation
+
+- [x] Remove Dashboard from desktop and mobile public navigation for every session
+- [x] Verify navigation regression tests (135 tests pass); owner/session guards unchanged and source-reviewed
+- [ ] Live signed-out redirect verification: sandbox React refresh preamble error prevents hydration; no dashboard content was exposed
