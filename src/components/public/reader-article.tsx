@@ -131,13 +131,13 @@ export function ReaderArticle({ slug }: { slug: string }) {
           </div>
         </div>
         {article.cover && (
-          <div className="mx-auto mt-8 aspect-[16/9] max-w-3xl overflow-hidden rounded-lg">
+          <div className="mt-8 aspect-[16/9] overflow-hidden rounded-lg">
             <Picture
               {...article.cover}
               storagePath={article.cover.storage_path}
               alt={article.cover.alt_text}
               priority
-              sizes="(min-width: 768px) 768px, 100vw"
+              sizes="(min-width: 1152px) 1152px, 100vw"
               className="h-full w-full object-cover"
             />
           </div>
