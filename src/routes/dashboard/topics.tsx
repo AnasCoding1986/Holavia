@@ -90,8 +90,7 @@ function TopicsPage() {
         Topics group your articles and appear in the site menu in this order.
       </p>
       <p className="mb-8 text-sm text-muted-foreground">
-        Renaming a topic also changes its web address. A topic can only be deleted once it has no
-        articles.
+        A topic can only be deleted once it has no articles. Move them to another topic first.
       </p>
 
       <form
