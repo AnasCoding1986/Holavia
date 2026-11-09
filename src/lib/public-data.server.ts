@@ -156,9 +156,11 @@ export async function readArticle(client: Client, slug: string) {
   fail(error);
   if (!data) throw notFound();
   const { body_text, ...fields } = data;
+  const { html, toc } = addHeadingIds(sanitizeArticleHtml(data.body_html));
   const article = {
     ...fields,
-    body_html: sanitizeArticleHtml(data.body_html),
+    body_html: html,
+    toc,
     meta_description: data.excerpt?.trim() || metaDescription(body_text),
   };
   const related = await readList(client, {
