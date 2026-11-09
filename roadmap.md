@@ -96,3 +96,10 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 # Polish Step 1: Reading experience
 
 - [x] B1â€“B6, D2, E1 (reduced), G2 on the public article page; LCP/CLS measured before and after at 360px slow network
+
+# Polish Step 2: Home and discovery
+
+- [ ] Editorial featured story, home rhythm, varied leaf covers and accessible card feedback
+- [ ] Search discovery, safe title highlighting, topic counts and 404 recent notes
+- [ ] Faceless footer with How we write
+- [ ] Measure 360px slow-network home LCP/CLS before and after; verify all tests and preview
