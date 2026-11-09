@@ -1,4 +1,4 @@
-import { mediaPath } from "@/lib/media";
+import { mediaPath, mediaSrcset, resolveMediaUrl, resolveSrcset, defaultWidth } from "@/lib/media";
 import { showUpdatedDate, type PublicArticle, type PublicImage } from "@/lib/public-types";
 
 export function siteRuntime(requestUrl: string, siteUrl?: string) {
@@ -32,7 +32,12 @@ export function canonicalUrl(origin: string, path: string, page = 1) {
 
 export function shareImage(origin: string, image?: PublicImage | null) {
   const widths = image?.widths.filter((w) => Number.isInteger(w) && w > 0) ?? [];
-  const width = widths.includes(1600) ? 1600 : Math.max(0, ...widths);
+  const width =
+    image?.share_width === null
+      ? 0
+      : (image?.share_width ??
+        [...widths].sort((a, b) => Math.abs(a - 1200) - Math.abs(b - 1200) || a - b)[0] ??
+        0);
   if (image && width && image.width && image.height) {
     return {
       url: new URL(mediaPath(image.storage_path, width), origin).href,
@@ -117,7 +122,25 @@ export function readerHead(options: {
         ? [{ property: "article:modified_time", content: article.updated_at }]
         : []),
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      ...(article?.cover
+        ? [
+            {
+              rel: "preload",
+              as: "image",
+              href: resolveMediaUrl(
+                mediaPath(article.cover.storage_path, defaultWidth(article.cover.widths)),
+              ),
+              imageSrcSet: resolveSrcset(
+                mediaSrcset(article.cover.storage_path, article.cover.widths),
+              ),
+              imageSizes: "(min-width: 1152px) 1152px, 100vw",
+              fetchPriority: "high" as const,
+            },
+          ]
+        : []),
+    ],
     scripts: (options.jsonLd?.(seo, url) ?? []).map((data) => ({
       type: "application/ld+json",
       children: jsonLdText(data),
@@ -156,6 +179,21 @@ export function websiteLd(seo: ReaderSeo) {
   };
 }
 
+export function organizationLd(seo: ReaderSeo) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: blogName(seo),
+    url: canonicalUrl(seo.origin, "/"),
+    logo: {
+      "@type": "ImageObject",
+      url: new URL("/icon-512.png", seo.origin).href,
+      width: 512,
+      height: 512,
+    },
+  };
+}
+
 export function breadcrumbLd(seo: ReaderSeo, items: { name: string; path: string }[]) {
   return {
     "@context": "https://schema.org",
@@ -176,12 +214,22 @@ export function blogPostingLd(
   description: string,
 ) {
   const org = { "@type": "Organization", name: blogName(seo), url: canonicalUrl(seo.origin, "/") };
+  const image = shareImage(seo.origin, article.cover ?? seo.share);
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: article.title,
     description,
-    image: shareImage(seo.origin, article.cover ?? seo.share).url,
+    image: { "@type": "ImageObject", url: image.url, width: image.width, height: image.height },
+    wordCount:
+      article.word_count ??
+      article.body_html
+        .replace(/<[^>]*>/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length,
+    articleSection: article.topic?.name,
+    inLanguage: "en",
     ...(article.published_at ? { datePublished: article.published_at } : {}),
     dateModified: article.updated_at,
     author: org,

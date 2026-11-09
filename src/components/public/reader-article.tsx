@@ -19,7 +19,8 @@ function ReadingProgress() {
       frame = 0;
       const el = document.documentElement;
       const max = el.scrollHeight - el.clientHeight;
-      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, el.scrollTop / max) : 0})`;
+      if (bar.current)
+        bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, el.scrollTop / max) : 0})`;
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -76,7 +77,7 @@ export function ReaderArticle({ slug }: { slug: string }) {
   const nextCard = nextRead ? data.related.find((r) => r.slug === nextRead.slug) : undefined;
   const related = data.related.filter((r) => r.slug !== nextRead?.slug);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
+    <div className="reader-article mx-auto max-w-6xl px-4 py-12 sm:px-8">
       <ReadingProgress />
       <article>
         <div className="mx-auto max-w-3xl">
@@ -177,7 +178,7 @@ export function ReaderArticle({ slug }: { slug: string }) {
           <div
             aria-label="Share article"
             role="group"
-            className="flex flex-wrap items-center gap-2 border-y border-border py-2"
+            className="reader-share flex flex-wrap items-center gap-2 border-y border-border py-2"
           >
             <span className="mr-2 text-sm text-muted-foreground">Share</span>
             <Button
@@ -232,43 +233,56 @@ export function ReaderArticle({ slug }: { slug: string }) {
           </aside>
         </div>
       </article>
-      <section aria-labelledby="keep-reading" className="mx-auto mt-16 max-w-6xl">
-        <h2 id="keep-reading" className="mb-8 text-h2">
-          Keep reading
-        </h2>
-        {nextRead && (
-          <Link
-            to="/articles/$slug"
-            params={{ slug: nextRead.slug }}
-            className="group block rounded-lg bg-secondary/30 p-8 transition-colors hover:bg-secondary/50"
-          >
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              {data.next ? "Next read" : "Previous read"}
-              <ArrowRight className="size-4" />
-            </span>
-            <span className="mt-4 block font-serif text-h3 group-hover:underline group-hover:underline-offset-4">
-              {nextRead.title}
-            </span>
-            {nextCard?.excerpt && (
-              <span className="mt-4 block max-w-[65ch] text-muted-foreground">
-                {nextCard.excerpt}
+      {(nextRead || related.length > 0) && (
+        <section
+          aria-labelledby="keep-reading"
+          className="reader-keep-reading mx-auto mt-16 max-w-6xl"
+        >
+          <h2 id="keep-reading" className="mb-8 text-h2">
+            Keep reading
+          </h2>
+          {nextRead && (
+            <Link
+              to="/articles/$slug"
+              params={{ slug: nextRead.slug }}
+              className="group block rounded-lg bg-secondary/30 p-8 transition-colors hover:bg-secondary/50"
+            >
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                {data.next ? "Next read" : "Previous read"}
+                <ArrowRight className="size-4" />
               </span>
-            )}
-          </Link>
-        )}
-        {related.length > 0 && (
-          <div className="mt-12">
-            <h3 className="mb-8 text-h3">More in {article.topic?.name ?? "this topic"}</h3>
-            <ReaderGrid rows={related} />
-          </div>
-        )}
+              <span className="mt-4 block font-serif text-h3 group-hover:underline group-hover:underline-offset-4">
+                {nextRead.title}
+              </span>
+              {nextCard?.excerpt && (
+                <span className="mt-4 block max-w-[65ch] text-muted-foreground">
+                  {nextCard.excerpt}
+                </span>
+              )}
+            </Link>
+          )}
+          {related.length > 0 && (
+            <div className="mt-12">
+              <h3 className="mb-8 text-h3">More in {article.topic?.name ?? "this topic"}</h3>
+              <ReaderGrid rows={related} />
+            </div>
+          )}
+          <Button asChild variant="link" className="mt-8 px-0">
+            <Link to="/articles">
+              <ArrowLeft />
+              Back to blog
+            </Link>
+          </Button>
+        </section>
+      )}
+      {!nextRead && related.length === 0 && (
         <Button asChild variant="link" className="mt-8 px-0">
           <Link to="/articles">
             <ArrowLeft />
             Back to blog
           </Link>
         </Button>
-      </section>
+      )}
     </div>
   );
 }

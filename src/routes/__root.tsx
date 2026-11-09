@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { Suspense, useEffect, type ReactNode } from "react";
 import sourceSansWoff2 from "@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url";
+import frauncesWoff2 from "@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
@@ -150,9 +151,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           rel: "stylesheet",
           href: appCss,
         },
-        { rel: "icon", href: "/icon-512.png", type: "image/png" },
+        { rel: "icon", href: "/icon-32.png", sizes: "32x32", type: "image/png" },
+        { rel: "icon", href: "/icon-192.png", sizes: "192x192", type: "image/png" },
         { rel: "apple-touch-icon", href: "/icon-512.png", type: "image/png" },
         { rel: "manifest", href: "/site.webmanifest" },
+        ...(matches.some((m) => isReaderPath(m.pathname))
+          ? [
+              {
+                rel: "alternate",
+                type: "application/rss+xml",
+                title: "Holavia",
+                href: new URL("/rss.xml", loaderData?.origin ?? "http://localhost").href,
+              },
+              {
+                rel: "preload",
+                as: "font",
+                type: "font/woff2",
+                href: frauncesWoff2,
+                crossOrigin: "anonymous" as const,
+              },
+            ]
+          : []),
         {
           rel: "preload",
           as: "font",

@@ -7,6 +7,7 @@ import { safePage } from "@/lib/public-types";
 import { sanitizeArticleHtml } from "@/lib/sanitize-article";
 import { metaDescription } from "@/lib/public-seo";
 import sanitizeHtml from "sanitize-html";
+import { boundedShareImage } from "@/lib/share-image.server";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -106,7 +107,9 @@ export async function readShareSettings(client: Client) {
     .eq("id", 1)
     .maybeSingle();
   fail(error);
-  return data ?? { blog_title: "Holavia", tagline: null, share: null };
+  return data
+    ? { ...data, share: await boundedShareImage(data.share, process.env["SUPABASE_URL"] || "") }
+    : { blog_title: "Holavia", tagline: null, share: null };
 }
 export async function readList(
   client: Client,
@@ -167,8 +170,10 @@ export async function readArticle(client: Client, slug: string) {
   const { html, toc } = addHeadingIds(sanitizeArticleHtml(data.body_html));
   const article = {
     ...fields,
+    cover: await boundedShareImage(fields.cover, process.env["SUPABASE_URL"] || ""),
     body_html: html,
     toc,
+    word_count: body_text.trim().split(/\s+/).filter(Boolean).length,
     meta_description: data.excerpt?.trim() || metaDescription(body_text),
   };
   const related = await readList(client, {
@@ -197,6 +202,24 @@ export async function readArticle(client: Client, slug: string) {
   };
   const [previous, next] = await Promise.all([neighbor("previous"), neighbor("next")]);
   return { article, related: related.rows, previous, next };
+}
+
+/** Feed reads only published content, in bounded pages; never silently truncate. */
+export async function readFeedEntries(client: Client) {
+  const articles: import("@/lib/rss").FeedArticle[] = [];
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await client
+      .from("articles")
+      .select("slug,title,excerpt,published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .order("id")
+      .range(from, from + 499);
+    fail(error);
+    articles.push(...(data ?? []));
+    if (!data || data.length < 500) break;
+  }
+  return articles;
 }
 export async function readTopic(client: Client, slug: string, page: number) {
   const { data, error } = await client.from("topics").select(TOPIC).eq("slug", slug).maybeSingle();

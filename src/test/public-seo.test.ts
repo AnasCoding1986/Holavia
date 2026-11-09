@@ -94,11 +94,11 @@ describe("Production indexing and canonical rules", () => {
   });
 });
 describe("Share image and article rules", () => {
-  it("prefers the 1600 variant and reports its actual dimensions and alt", () => {
+  it("prefers a variant close to 1200 and reports its actual dimensions and alt", () => {
     expect(shareImage(origin, picture)).toEqual({
-      url: `${origin}/media/${picture.storage_path}/1600.webp`,
-      width: 1600,
-      height: 1067,
+      url: `${origin}/media/${picture.storage_path}/960.webp`,
+      width: 960,
+      height: 640,
       alt: "Oats with berries",
     });
   });
@@ -119,7 +119,7 @@ describe("Share image and article rules", () => {
       article,
     };
     expect(values(readerHead(options))["og:image"]).toBe(
-      `${origin}/media/${picture.storage_path}/1600.webp`,
+      `${origin}/media/${picture.storage_path}/960.webp`,
     );
     expect(
       values(

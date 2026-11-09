@@ -4,7 +4,7 @@ import { SOCIAL_LABELS, whatsappDigits, whatsappUrl } from "@/lib/settings-schem
 export type PublicImage = Pick<
   Tables<"images">,
   "storage_path" | "widths" | "width" | "height" | "alt_text"
->;
+> & { share_width?: number | null };
 export type PublicTopic = Pick<Tables<"topics">, "id" | "name" | "slug" | "sort_order">;
 export type PublicSettings = Pick<
   Tables<"site_settings">,
@@ -20,6 +20,7 @@ export type PublicArticle = PublicCard & {
   toc: { id: string; text: string }[];
   updated_at: string;
   meta_description: string;
+  word_count?: number;
 };
 
 export const PUBLIC_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=86400";

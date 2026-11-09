@@ -127,7 +127,7 @@ export function ReaderShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const links = socialLinks(settings.social_links);
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="reader-shell flex min-h-screen flex-col">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-4"
@@ -141,7 +141,7 @@ export function ReaderShell({ children }: { children: ReactNode }) {
             aria-label="Holavia home"
             className="-my-1 inline-flex min-h-11 shrink-0 items-center py-1"
           >
-            <Logo size="md" />
+            <Logo size="md" lowPriority />
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
             <BlogMenu topics={settings.topics} />
@@ -185,7 +185,7 @@ export function ReaderShell({ children }: { children: ReactNode }) {
               </SheetTrigger>
               <SheetContent className="p-8 [&>button]:min-h-11 [&>button]:min-w-11">
                 <SheetTitle className="pr-8 [&>img]:max-w-full [&>img]:h-auto">
-                  <Logo size="md" />
+                  <Logo size="md" lowPriority />
                   <span className="sr-only">Holavia menu</span>
                 </SheetTitle>
                 <SheetDescription className="sr-only">Reader navigation</SheetDescription>
@@ -268,6 +268,9 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                   <Link to={to}>{label}</Link>
                 </Button>
               ))}
+              <Button asChild variant="link" className="px-0">
+                <a href="/rss.xml">RSS</a>
+              </Button>
             </nav>
             {links.length > 0 && (
               <div className="flex flex-wrap gap-4">

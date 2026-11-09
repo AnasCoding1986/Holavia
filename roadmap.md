@@ -103,3 +103,13 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 - [x] Search discovery, safe title highlighting, topic counts and 404 recent notes
 - [x] Faceless footer with How we write
 - [x] Measure 360px slow-network home LCP/CLS before and after; verify all tests and preview
+
+# Polish Step 3: Speed, accessibility and sharing
+
+- [x] Fix public focus, empty Keep reading, and prefix search highlighting
+- [x] Optimize Latin fonts and cover priority; inspect public code isolation and add hashed-asset cache rules
+- [x] Verify keyboard paths and contrast; replace generic skeletons with route-shaped placeholders
+- [x] Add published-only RSS, richer structured data, icons and bounded share images
+- [x] Add article print styles; measure home/article LCP, CLS and development JS before/after; run tests
+- [ ] Production public JS size and font/hashed-asset cache verification: waits for a deployed production build; dev route metadata still includes dashboard stubs, which cannot be removed within the no-dashboard-change boundary
+- [ ] Immutable direct Supabase image response headers: waits for storage/CDN configuration; app media redirects already have one-year immutable headers

@@ -32,6 +32,7 @@ export function ReaderHome({ page }: { page: number }) {
             width={512}
             height={512}
             decoding="async"
+            loading="lazy"
             className="hidden h-64 w-64 shrink-0 md:block"
           />
         </div>

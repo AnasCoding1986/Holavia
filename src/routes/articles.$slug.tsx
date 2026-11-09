@@ -5,8 +5,11 @@ import { readerQuery, settingsQuery } from "@/lib/public-query";
 import { articleLd, readerHead } from "@/lib/public-seo";
 export const Route = createFileRoute("/articles/$slug")({
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(settingsQuery);
-    return context.queryClient.ensureQueryData(readerQuery("article", { slug: params.slug }));
+    const [, article] = await Promise.all([
+      context.queryClient.ensureQueryData(settingsQuery),
+      context.queryClient.ensureQueryData(readerQuery("article", { slug: params.slug })),
+    ]);
+    return article;
   },
   head: ({ loaderData, params }) => {
     const article = loaderData?.kind === "article" ? loaderData.article : null;
