@@ -125,3 +125,7 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 # Footer
 
 - [x] Remove visible RSS link from footer (feed stays at /rss.xml and in head)
+
+# Privacy page
+
+- [ ] Fill Privacy page text (one row in pages): SQL shown, waiting for user approval
