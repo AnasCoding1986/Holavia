@@ -84,7 +84,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   beforeLoad: async ({ context, matches }) => {
     if (matches.length === 1) {
       // Unknown addresses only: do not add requests to home or other normal pages.
-      const discovery = await context.queryClient.ensureQueryData(readerQuery("discovery")).catch(() => undefined);
+      const discovery = await context.queryClient
+        .ensureQueryData(readerQuery("discovery"))
+        .catch(() => undefined);
       return { discovery };
     }
     return { discovery: undefined };
