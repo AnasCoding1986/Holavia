@@ -19,6 +19,7 @@
 - Cache only allowlisted successful public HTML without Set-Cookie; never cache authentication, dashboard, RPC or error responses.
 - Search uses the existing English websearch index for matching and application title/excerpt relevance before pagination because no ranking RPC exists and schema changes are forbidden.
 - Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
+- `/admin` resolves access only on the client; public dashboard navigation checks the existing owner RPC after hydration in an uncached query and reserves space, keeping anonymous SSR cacheable and stable.
 
 ## Design system (Step 4)
 - All visual values come from tokens in src/styles.css (oklch colors, spacing 4–96px scale, radius sm/md/lg/pill, one --shadow-soft). No one-off colors, sizes or spacing in components.

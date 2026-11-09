@@ -19,7 +19,8 @@ export function siteRuntime(requestUrl: string, siteUrl?: string) {
 
 export type SeoRuntime = ReturnType<typeof siteRuntime>;
 export function applyIndexingHeader(response: Response, runtime: SeoRuntime, pathname: string) {
-  if (!runtime.indexable || pathname === "/search") response.headers.set("X-Robots-Tag", "noindex");
+  if (!runtime.indexable || pathname === "/search" || pathname === "/admin")
+    response.headers.set("X-Robots-Tag", "noindex");
 }
 export function canonicalUrl(origin: string, path: string, page = 1) {
   const url = new URL(path, origin);
@@ -251,6 +252,7 @@ export function robotsTxt(runtime: SeoRuntime) {
     "User-agent: *",
     "Allow: /",
     "Disallow: /dashboard",
+    "Disallow: /admin",
     "Disallow: /login",
     "Disallow: /reset-password",
     "Disallow: /search",

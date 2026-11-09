@@ -50,6 +50,7 @@ describe("sitemap, robots and JSON-LD", () => {
   it("robots.txt on the SITE_URL host allows the site and lists the sitemap", () => {
     const txt = robotsTxt(siteRuntime("https://holavia.com/robots.txt", "https://holavia.com"));
     expect(txt).toContain("Allow: /\nDisallow: /dashboard");
+    expect(txt).toContain("Disallow: /admin\n");
     expect(txt).toContain("Sitemap: https://holavia.com/sitemap.xml");
   });
 
