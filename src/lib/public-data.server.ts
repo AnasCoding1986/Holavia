@@ -107,7 +107,9 @@ export async function readShareSettings(client: Client) {
     .eq("id", 1)
     .maybeSingle();
   fail(error);
-  return data ? { ...data, share: await boundedShareImage(data.share, process.env["SUPABASE_URL"] || "") } : { blog_title: "Holavia", tagline: null, share: null };
+  return data
+    ? { ...data, share: await boundedShareImage(data.share, process.env["SUPABASE_URL"] || "") }
+    : { blog_title: "Holavia", tagline: null, share: null };
 }
 export async function readList(
   client: Client,

@@ -32,8 +32,12 @@ export function canonicalUrl(origin: string, path: string, page = 1) {
 
 export function shareImage(origin: string, image?: PublicImage | null) {
   const widths = image?.widths.filter((w) => Number.isInteger(w) && w > 0) ?? [];
-  const width = image?.share_width === null ? 0 : image?.share_width ??
-    [...widths].sort((a, b) => Math.abs(a - 1200) - Math.abs(b - 1200) || a - b)[0] ?? 0;
+  const width =
+    image?.share_width === null
+      ? 0
+      : (image?.share_width ??
+        [...widths].sort((a, b) => Math.abs(a - 1200) - Math.abs(b - 1200) || a - b)[0] ??
+        0);
   if (image && width && image.width && image.height) {
     return {
       url: new URL(mediaPath(image.storage_path, width), origin).href,

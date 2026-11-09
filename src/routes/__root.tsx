@@ -168,7 +168,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
                 as: "font",
                 type: "font/woff2",
                 href: frauncesWoff2,
-                  crossOrigin: "anonymous" as const,
+                crossOrigin: "anonymous" as const,
               },
             ]
           : []),
