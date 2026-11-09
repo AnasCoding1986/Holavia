@@ -1,6 +1,6 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Menu, Search, ArrowUpRight, ChevronDown } from "lucide-react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { Link, useHydrated } from "@tanstack/react-router";
+import { Menu, Search, ArrowUpRight, ChevronDown, LayoutDashboard } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "./reader-button";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { settingsQuery } from "@/lib/public-query";
 import { socialLinks } from "@/lib/public-types";
+import { checkCurrentUserIsOwner } from "@/lib/owner-client";
 
 const nav = [
   { to: "/about", label: "About" },
@@ -112,6 +113,17 @@ function BlogMenu({ topics }: { topics: NavTopic[] }) {
 }
 export function ReaderShell({ children }: { children: ReactNode }) {
   const { data: settings } = useSuspenseQuery(settingsQuery);
+  const hydrated = useHydrated();
+  const { data: owner } = useQuery({
+    queryKey: ["reader-owner-navigation"],
+    queryFn: checkCurrentUserIsOwner,
+    enabled: hydrated,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+  });
+  const isOwner = hydrated && owner?.status === "owner";
   const [searchOpen, setSearchOpen] = useState(false);
   const links = socialLinks(settings.social_links);
   return (
@@ -140,6 +152,17 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                 </Link>
               </Button>
             ))}
+            {/* Reserve the same space before and after the client-only owner check. */}
+            <div className="flex h-11 w-32 shrink-0 items-center">
+              {isOwner && (
+                <Button asChild variant="ghost" className="gap-2 px-2 text-sm">
+                  <Link to="/dashboard">
+                    <LayoutDashboard className="size-4" aria-hidden="true" />
+                    Dashboard
+                  </Link>
+                </Button>
+              )}
+            </div>
           </nav>
           <div className="hidden w-64 lg:block">
             <ReaderSearch />
@@ -195,6 +218,22 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                       </Button>
                     </SheetClose>
                   ))}
+                  <div className="min-h-11">
+                    {isOwner && (
+                      <SheetClose asChild>
+                        <Button
+                          variant="ghost"
+                          className="w-full justify-start gap-2 text-sm"
+                          asChild
+                        >
+                          <Link to="/dashboard">
+                            <LayoutDashboard className="size-4" aria-hidden="true" />
+                            Dashboard
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
+                  </div>
                 </nav>
               </SheetContent>
             </Sheet>

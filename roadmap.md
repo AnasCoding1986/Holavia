@@ -86,3 +86,9 @@ Not exercised end to end: owner sign-in is unavailable in the sandbox (external 
 - [x] Verify real home/article heads and all tests; report full head output
 
 SITE_URL remains unset for production setup on Vercel. Real public SSR and home→article→home metadata verified. Out-of-range /articles?page=2 currently returns the pre-existing Supabase PGRST103 error with only one published article; left unchanged because pagination is outside this task.
+
+# Owner dashboard shortcut
+
+- [x] Add blank, noindex /admin redirect and robots exclusion
+- [x] Add client-only owner Dashboard link to desktop header and mobile drawer
+- [x] Run owner-navigation tests, all tests, and verify signed-out public flow (118 pass; build OK). Real owner session unavailable for external Supabase; owner behavior covered by tests.
