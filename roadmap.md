@@ -129,3 +129,8 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 # Privacy page
 
 - [x] Fill Privacy page text (one row in pages)
+
+# Remove public owner navigation
+
+- [ ] Remove Dashboard from desktop and mobile public navigation for every session
+- [ ] Verify signed-out dashboard redirects and navigation regression tests
