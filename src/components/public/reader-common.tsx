@@ -202,7 +202,7 @@ export function ReaderNotFound() {
     },
   });
   const { data, isPending } = useQuery(
-    { ...readerQuery("discovery"), initialData: initial, enabled: !initial },
+    { ...readerQuery("discovery"), ...(initial ? { initialData: initial } : {}), enabled: !initial },
     router.options.context.queryClient,
   );
   return (

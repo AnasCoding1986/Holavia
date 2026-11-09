@@ -99,7 +99,7 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 
 # Polish Step 2: Home and discovery
 
-- [ ] Editorial featured story, home rhythm, varied leaf covers and accessible card feedback
-- [ ] Search discovery, safe title highlighting, topic counts and 404 recent notes
-- [ ] Faceless footer with How we write
-- [ ] Measure 360px slow-network home LCP/CLS before and after; verify all tests and preview
+- [x] Editorial featured story, home rhythm, varied leaf covers and accessible card feedback
+- [x] Search discovery, safe title highlighting, topic counts and 404 recent notes
+- [x] Faceless footer with How we write
+- [x] Measure 360px slow-network home LCP/CLS before and after; verify all tests and preview
