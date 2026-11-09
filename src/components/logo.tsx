@@ -1,4 +1,5 @@
 import logoImage from "@/assets/logo.png";
+import readerLogoImage from "@/assets/logo-reader.webp";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
@@ -22,7 +23,7 @@ export function Logo({
 }) {
   return (
     <img
-      src={logoImage}
+      src={lowPriority ? readerLogoImage : logoImage}
       alt="Holavia"
       {...(lowPriority
         ? { width: 1196, height: 333, fetchPriority: "low" as const, decoding: "async" as const }
