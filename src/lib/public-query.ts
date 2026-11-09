@@ -7,7 +7,7 @@ export const settingsQuery = queryOptions({
   staleTime: 300000,
 });
 export function readerQuery(
-  kind: "home" | "articles" | "article" | "topics" | "topic" | "search" | "page",
+  kind: "home" | "articles" | "article" | "topics" | "topic" | "search" | "page" | "discovery",
   options: { slug?: string; q?: string; page?: number } = {},
 ) {
   const data = { kind, slug: options.slug ?? "", q: options.q ?? "", page: options.page ?? 1 };
