@@ -103,3 +103,11 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 - [x] Search discovery, safe title highlighting, topic counts and 404 recent notes
 - [x] Faceless footer with How we write
 - [x] Measure 360px slow-network home LCP/CLS before and after; verify all tests and preview
+
+# Polish Step 3: Speed, accessibility and sharing
+
+- [ ] Fix public focus, empty Keep reading, and prefix search highlighting
+- [ ] Optimize Latin fonts, cover priority, public code isolation and asset caching
+- [ ] Verify keyboard paths, contrast and layout-matched public skeletons
+- [ ] Add published-only RSS, richer structured data, icons and bounded share images
+- [ ] Add article print styles; measure home/article LCP, CLS and JS before/after; run tests
