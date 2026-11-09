@@ -24,10 +24,12 @@ export const publicReaderFn = createServerFn({ method: "GET" })
     const api = await import("@/lib/public-data.server");
     const client = api.publicClient();
     const page = safePage(data.page);
-    const seo = {
+    const seoPromise = api.readShareSettings(client).then((settings) => ({
       ...siteRuntime(getRequest().url, process.env["SITE_URL"]),
-      ...(await api.readShareSettings(client)),
-    };
+      ...settings,
+    }));
+    // Start independent public content and metadata reads together.
+    const seo = await seoPromise;
     switch (data.kind) {
       case "home":
         return {

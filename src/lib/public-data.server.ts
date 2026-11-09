@@ -169,6 +169,7 @@ export async function readArticle(client: Client, slug: string) {
     ...fields,
     body_html: html,
     toc,
+    word_count: body_text.trim().split(/\s+/).filter(Boolean).length,
     meta_description: data.excerpt?.trim() || metaDescription(body_text),
   };
   const related = await readList(client, {
@@ -197,6 +198,18 @@ export async function readArticle(client: Client, slug: string) {
   };
   const [previous, next] = await Promise.all([neighbor("previous"), neighbor("next")]);
   return { article, related: related.rows, previous, next };
+}
+
+/** Feed reads only published content, in bounded pages; never silently truncate. */
+export async function readFeedEntries(client: Client) {
+  const articles: import("@/lib/rss").FeedArticle[] = [];
+  for (let from = 0; ; from += 500) {
+    const { data, error } = await client.from("articles").select("slug,title,excerpt,published_at").eq("status", "published").order("published_at", { ascending: false }).order("id").range(from, from + 499);
+    fail(error);
+    articles.push(...(data ?? []));
+    if (!data || data.length < 500) break;
+  }
+  return articles;
 }
 export async function readTopic(client: Client, slug: string, page: number) {
   const { data, error } = await client.from("topics").select(TOPIC).eq("slug", slug).maybeSingle();

@@ -20,6 +20,7 @@ export type PublicArticle = PublicCard & {
   toc: { id: string; text: string }[];
   updated_at: string;
   meta_description: string;
+  word_count?: number;
 };
 
 export const PUBLIC_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=86400";

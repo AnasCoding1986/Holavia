@@ -19,12 +19,13 @@
 - Cache only allowlisted successful public HTML without Set-Cookie; never cache authentication, dashboard, RPC or error responses.
 - Search uses the existing English websearch index for matching and application title/excerpt relevance before pagination because no ranking RPC exists and schema changes are forbidden.
 - Public discovery reads reuse the published-only card projection with a three-row limit; title highlighting renders plain-text React segments and cover identities derive from slugs to keep SSR deterministic.
+- Public RSS uses paginated anonymous published-only reads; its XML serializer stays separate from database access so feed privacy and escaping are directly testable.
 - Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
 - `/admin` resolves access only on the client; public dashboard navigation checks the existing owner RPC after hydration in an uncached query and reserves space, keeping anonymous SSR cacheable and stable.
 
 ## Design system (Step 4)
 - All visual values come from tokens in src/styles.css (oklch colors, spacing 4–96px scale, radius sm/md/lg/pill, one --shadow-soft). No one-off colors, sizes or spacing in components.
-- Light theme only. Fonts: Fraunces Variable (headings, 500–600) and Source Sans 3 Variable (body 18px/1.65), self-hosted via @fontsource, imported in src/styles.css; the body font is preloaded in __root.tsx.
+- Light theme only. Fonts: Fraunces Variable (headings, 500–600) and Source Sans 3 Variable (body 18px/1.65), self-hosted Latin files defined in src/styles.css; both are preloaded on reader paths with matched local fallbacks.
 - sage is for backgrounds/chips/dividers only (never text on cream); terracotta text/links use terracotta-text (#96492E); small text never below 14px (text-sm).
 - Lucide icons use one stroke width (1.75) enforced by a .lucide rule in styles.css.
 - Rendered article HTML uses the .prose-article class in styles.css (reading width 65ch); reused by the public article page and editor preview.
