@@ -1,3 +1,4 @@
+import { addHeadingIds } from "@/lib/article-toc";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "@tanstack/react-router";
 import type { Database } from "@/integrations/supabase/types";
