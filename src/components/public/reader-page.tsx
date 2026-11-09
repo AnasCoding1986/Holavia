@@ -4,7 +4,9 @@ import { readerQuery, settingsQuery } from "@/lib/public-query";
 import { resolveMediaHtml } from "@/lib/media";
 import { socialLinks } from "@/lib/public-types";
 import { usableAccessKey } from "@/lib/contact-form";
-import { ContactForm } from "@/components/public/contact-form";
+import { lazy, Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+const ContactForm = lazy(() => import("./contact-form").then((m) => ({ default: m.ContactForm })));
 
 export function ReaderPage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(readerQuery("page", { slug }));
@@ -23,7 +25,6 @@ export function ReaderPage({ slug }: { slug: string }) {
             {...settings.profile}
             storagePath={settings.profile.storage_path}
             alt={settings.profile.alt_text}
-            priority
             className="h-full w-full object-cover"
           />
         </div>
@@ -39,7 +40,7 @@ export function ReaderPage({ slug }: { slug: string }) {
         </p>
       )}
       {slug === "contact" && accessKey && (
-        <ContactForm accessKey={accessKey} email={settings.contact_email || null} />
+        <Suspense fallback={<div className="mt-12 min-h-96" aria-busy="true"><Skeleton className="h-96 w-full" /></div>}><ContactForm accessKey={accessKey} email={settings.contact_email || null} /></Suspense>
       )}
       {slug === "contact" && (
         <address className="mt-8 border-t border-border pt-8 not-italic">

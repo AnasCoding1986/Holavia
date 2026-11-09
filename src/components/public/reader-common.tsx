@@ -1,7 +1,8 @@
 import { Link, useRouter, useMatches, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { Button } from "./reader-button";
-import { Skeleton } from "@/components/ui/skeleton";
+export { ReaderPending } from "./reader-pending";
+import { ReaderPending } from "./reader-pending";
 import { Picture } from "@/components/picture";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
@@ -170,27 +171,6 @@ export function ReaderPagination({
         <span />
       )}
     </nav>
-  );
-}
-export function ReaderPending() {
-  return (
-    <div
-      aria-label="Loading notes"
-      aria-busy="true"
-      className="mx-auto max-w-6xl px-4 py-12 sm:px-8"
-    >
-      <Skeleton className="h-12 w-64" />
-      <Skeleton className="mt-4 h-6 w-full max-w-md" />
-      <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {[1, 2, 3].map((i) => (
-          <div key={i}>
-            <Skeleton className="aspect-[16/9] w-full" />
-            <Skeleton className="mt-4 h-8 w-3/4" />
-            <Skeleton className="mt-4 h-6 w-full" />
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }
 export function ReaderNotFound() {

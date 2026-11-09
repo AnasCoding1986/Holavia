@@ -24,46 +24,47 @@ export const publicReaderFn = createServerFn({ method: "GET" })
     const api = await import("@/lib/public-data.server");
     const client = api.publicClient();
     const page = safePage(data.page);
+    const runtime = siteRuntime(getRequest().url, process.env["SITE_URL"]);
     const seoPromise = api.readShareSettings(client).then((settings) => ({
-      ...siteRuntime(getRequest().url, process.env["SITE_URL"]),
+      ...runtime,
       ...settings,
     }));
     // Start independent public content and metadata reads together.
-    const seo = await seoPromise;
+    const contentPromise = (async () => {
     switch (data.kind) {
       case "home":
         return {
           kind: "home" as const,
-          seo,
           ...(await api.readHome(client, page)),
           topics: await api.readTopics(client),
         };
       case "articles":
-        return { kind: "articles" as const, seo, list: await api.readList(client, { page }) };
+        return { kind: "articles" as const, list: await api.readList(client, { page }) };
       case "article":
         return {
           kind: "article" as const,
-          seo,
           origin: new URL(getRequest().url).origin,
           ...(await api.readArticle(client, data.slug)),
         };
       case "topics":
-        return { kind: "topics" as const, seo, topics: await api.readTopicCounts(client) };
+        return { kind: "topics" as const, topics: await api.readTopicCounts(client) };
       case "topic":
-        return { kind: "topic" as const, seo, ...(await api.readTopic(client, data.slug, page)) };
+        return { kind: "topic" as const, ...(await api.readTopic(client, data.slug, page)) };
       case "search": {
         const list = await api.readSearch(client, data.q, page);
         return {
           kind: "search" as const,
-          seo,
           q: data.q,
           list,
           ...(!list.total ? await api.readDiscovery(client) : { topics: [], recent: [] }),
         };
       }
       case "discovery":
-        return { kind: "discovery" as const, seo, ...(await api.readDiscovery(client)) };
+        return { kind: "discovery" as const, ...(await api.readDiscovery(client)) };
       case "page":
-        return { kind: "page" as const, seo, ...(await api.readPage(client, data.slug)) };
+        return { kind: "page" as const, ...(await api.readPage(client, data.slug)) };
     }
+    })();
+    const [seo, content] = await Promise.all([seoPromise, contentPromise]);
+    return { ...content, seo };
   });
