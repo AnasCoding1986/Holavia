@@ -18,6 +18,7 @@
 - Public SEO is assembled in public-seo.ts from server-returned request/runtime and anonymous share-image data; leaf routes own canonical and image tags, and request middleware enforces the indexing header.
 - Cache only allowlisted successful public HTML without Set-Cookie; never cache authentication, dashboard, RPC or error responses.
 - Search uses the existing English websearch index for matching and application title/excerpt relevance before pagination because no ranking RPC exists and schema changes are forbidden.
+- Public discovery reads reuse the published-only card projection with a three-row limit; title highlighting renders plain-text React segments and cover identities derive from slugs to keep SSR deterministic.
 - Brand images are imported from repository-owned binary files; this keeps the logo and favicon independent of Lovable asset hosting.
 - `/admin` resolves access only on the client; public dashboard navigation checks the existing owner RPC after hydration in an uncached query and reserves space, keeping anonymous SSR cacheable and stable.
 

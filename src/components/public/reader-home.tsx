@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowDown } from "lucide-react";
 import { Button } from "./reader-button";
 import { readerQuery, settingsQuery } from "@/lib/public-query";
-import { ReaderCard, ReaderGrid, ReaderPagination } from "./reader-common";
+import { ReaderCard, ReaderGrid, ReaderPagination, TopicLinks } from "./reader-common";
 
 export function ReaderHome({ page }: { page: number }) {
   const { data } = useSuspenseQuery(readerQuery("home", { page }));
@@ -38,24 +38,21 @@ export function ReaderHome({ page }: { page: number }) {
       </section>
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         {data.featured && (
-          <section aria-label="Featured article" className="border-b border-border py-12">
+          <section aria-label="Featured article" className="border-b border-sage py-8 md:py-24">
             <ReaderCard article={data.featured} prominent />
           </section>
         )}
-        <nav aria-label="Browse by topic" className="flex flex-wrap gap-2 py-8">
+        <section aria-labelledby="explore-label" className="border-b border-sage py-8 md:py-16">
+          <h2 id="explore-label" className="mb-6 text-h3">Explore by topic</h2>
+          <div className="flex flex-wrap gap-2">
           <Button variant="secondary" asChild className="rounded-full">
             <Link to="/articles">All</Link>
           </Button>
-          {data.topics.map((topic) => (
-            <Button variant="outline" asChild key={topic.id} className="rounded-full">
-              <Link to="/topics/$slug" params={{ slug: topic.slug }}>
-                {topic.name}
-              </Link>
-            </Button>
-          ))}
-        </nav>
-        <section id="latest" className="scroll-mt-8">
-          <h2 className="mb-8 text-h2">The latest notes</h2>
+          <TopicLinks topics={data.topics} />
+          </div>
+        </section>
+        <section id="latest" className="scroll-mt-8 py-8 md:py-24">
+          <h2 className="mb-8 text-h3">Latest</h2>
           <ReaderGrid
             rows={data.latest.rows}
             empty={
