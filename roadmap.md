@@ -92,3 +92,7 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 - [x] Add blank, noindex /admin redirect and robots exclusion
 - [x] Add client-only owner Dashboard link to desktop header and mobile drawer
 - [x] Run owner-navigation tests, all tests, and verify signed-out public flow (118 pass; build OK). Real owner session unavailable for external Supabase; owner behavior covered by tests.
+
+# Polish Step 1: Reading experience
+
+- [x] B1â€“B6, D2, E1 (reduced), G2 on the public article page; LCP/CLS measured before and after at 360px slow network

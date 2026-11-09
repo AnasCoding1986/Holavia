@@ -17,6 +17,7 @@ export type PublicCard = Pick<
 export type PublicList = { rows: PublicCard[]; total: number; page: number; pageSize: number };
 export type PublicArticle = PublicCard & {
   body_html: string;
+  toc: { id: string; text: string }[];
   updated_at: string;
   meta_description: string;
 };
