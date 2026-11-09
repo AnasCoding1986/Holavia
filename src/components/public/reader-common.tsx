@@ -1,8 +1,9 @@
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { Button } from "./reader-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Picture } from "@/components/picture";
+import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { readerQuery } from "@/lib/public-query";
 import { leafVariant, titleMatches } from "@/lib/discovery";
@@ -200,7 +201,9 @@ export function ReaderNotFound() {
         </Button>
       </div>
       <div className="mt-8 max-w-xl"><DiscoverySearch id="not-found-search" /></div>
-      {isPending ? <ReaderPending /> : data?.kind === "discovery" ? <RecentNotes rows={data.recent} /> : null}
+      <div className="min-h-96">
+        {isPending ? <ReaderPending /> : data?.kind === "discovery" ? <RecentNotes rows={data.recent} /> : null}
+      </div>
     </div>
   );
 }
@@ -260,4 +263,12 @@ export function RecentNotes({ rows }: { rows: PublicCard[] }) {
     <h2 className="mb-8 text-h3">Latest notes</h2>
     <ReaderGrid rows={rows} />
   </section>;
+}
+
+function DiscoverySearch({ id }: { id: string }) {
+  return <form action="/search" method="get" role="search" className="flex min-w-0 gap-2">
+    <label htmlFor={id} className="sr-only">Search notes</label>
+    <Input id={id} name="q" type="search" placeholder="Search notes…" maxLength={300} />
+    <Button size="icon" type="submit" aria-label="Search"><Search /></Button>
+  </form>;
 }

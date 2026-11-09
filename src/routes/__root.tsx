@@ -21,6 +21,7 @@ import { Logo } from "@/components/logo";
 import { unavailableHead } from "@/lib/public-seo";
 import { isReaderPath } from "@/lib/public-path";
 import { siteRuntimeFn } from "@/lib/seo.functions";
+import { readerQuery } from "@/lib/public-query";
 
 function ErrorFrame({ children }: { children: ReactNode }) {
   return (
@@ -80,6 +81,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async ({ context, matches }) => {
+    if (matches.length === 1) {
+      // Unknown addresses only: do not add requests to home or other normal pages.
+      await context.queryClient.ensureQueryData(readerQuery("discovery")).catch(() => undefined);
+    }
+  },
   loader: () => siteRuntimeFn(),
   head: ({ loaderData, matches }) => {
     // Only the root matched: an unknown URL.
