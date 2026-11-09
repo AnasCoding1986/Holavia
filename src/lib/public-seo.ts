@@ -117,7 +117,7 @@ export function readerHead(options: {
         ? [{ property: "article:modified_time", content: article.updated_at }]
         : []),
     ],
-    links: [{ rel: "canonical", href: url }, ...(article?.cover ? [{ rel: "preload", as: "image", href: resolveMediaUrl(mediaPath(article.cover.storage_path, defaultWidth(article.cover.widths))), imageSrcSet: resolveSrcset(mediaSrcset(article.cover.storage_path, article.cover.widths)), imageSizes: "(min-width: 1152px) 1152px, 100vw", fetchPriority: "high" }] : [])],
+    links: [{ rel: "canonical", href: url }, ...(article?.cover ? [{ rel: "preload", as: "image", href: resolveMediaUrl(mediaPath(article.cover.storage_path, defaultWidth(article.cover.widths))), imageSrcSet: resolveSrcset(mediaSrcset(article.cover.storage_path, article.cover.widths)), imageSizes: "(min-width: 1152px) 1152px, 100vw", fetchPriority: "high" as const }] : [])],
     scripts: (options.jsonLd?.(seo, url) ?? []).map((data) => ({
       type: "application/ld+json",
       children: jsonLdText(data),
