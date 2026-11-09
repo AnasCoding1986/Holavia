@@ -201,6 +201,10 @@ function BackupPage() {
         <p className="text-muted-foreground">
           Keep a copy of your writing and pictures on your own computer.
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Download a backup about once a month, and before big changes. Restoring only adds or
+          updates; it never deletes anything already on the site.
+        </p>
         <p className="mt-4 text-sm text-muted-foreground" aria-live="polite">
           {status.isPending ? (
             <Skeleton className="h-6 w-48" />

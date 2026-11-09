@@ -1,3 +1,4 @@
+import { englishDate } from "@/lib/public-types";
 import { dashboardHead } from "@/lib/dashboard-head";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -232,12 +233,7 @@ function PicturesPage() {
                   <p className="line-clamp-1 text-sm text-muted-foreground">{img.caption}</p>
                 ) : null}
                 <p className="text-sm text-muted-foreground">
-                  {formatBytes(img.bytes)} ·{" "}
-                  {new Date(img.created_at).toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  {formatBytes(img.bytes)} · {englishDate(img.created_at)}
                 </p>
                 <div className="mt-1 flex gap-1">
                   <Button

@@ -10,6 +10,8 @@ import { ArticleEditor, type EditorSnapshot } from "@/components/dashboard/artic
 import { ArticleEditorSkeleton } from "@/components/dashboard/article-editor-skeleton";
 import { ArticlePreview } from "@/components/dashboard/article-preview";
 import { PicturePicker } from "@/components/dashboard/picture-picker";
+import { PublishPanel } from "@/components/dashboard/publish-panel";
+import { englishDate } from "@/lib/public-types";
 import { Picture } from "@/components/picture";
 import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
@@ -704,6 +706,16 @@ function EditorPage() {
         </div>
       </div>
 
+      <PublishPanel
+        title={title}
+        excerpt={excerpt}
+        topicId={topicId}
+        slug={article.slug}
+        bodyHtml={body.html}
+        cover={cover}
+        published={!isDraft}
+      />
+
       {/* Preview panel: overlay on phones, side panel on wide screens */}
       {previewOpen ? (
         <div
@@ -718,15 +730,7 @@ function EditorPage() {
             html={body.html}
             cover={cover}
             readingTime={readingTimeMinutes(body.text)}
-            date={
-              publishedAt
-                ? new Date(publishedAt).toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })
-                : "Not published yet"
-            }
+            date={publishedAt ? englishDate(publishedAt) : "Not published yet"}
             onClose={closePreview}
           />
         </div>

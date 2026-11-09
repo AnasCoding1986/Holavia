@@ -168,6 +168,9 @@ function SettingsForm({ initial }: { initial: Awaited<ReturnType<typeof getSetti
         <p className="text-muted-foreground">
           These details appear in the site header, footer, home page and contact page.
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Changes show on the public site within about five minutes.
+        </p>
       </div>
 
       <section className="space-y-6">

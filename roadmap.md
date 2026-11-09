@@ -113,3 +113,11 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 - [x] Add article print styles; measure home/article LCP, CLS and development JS before/after; run tests
 - [ ] Production public JS size and font/hashed-asset cache verification: waits for a deployed production build; dev route metadata still includes dashboard stubs, which cannot be removed within the no-dashboard-change boundary
 - [ ] Immutable direct Supabase image response headers: waits for storage/CDN configuration; app media redirects already have one-year immutable headers
+
+# Polish Step 4: Owner comfort, microcopy, entrance, headers
+
+- [x] I1 pre-publish checklist, I2 View on site + share preview, I4 help text
+- [x] J1 one date format in dashboard; J2 audit (no changes needed); E3 contact two columns
+- [x] /admin, owner header link (existing), login/reset-password noindex header, vercel.json cache rules
+- [ ] Dashboard route stubs on reader pages: kept; TanStack's generated route tree needs every route's small loader stub to route correctly
+- [ ] Owner-signed-in check of /admin and Dashboard link: needs a real owner session (external Supabase)

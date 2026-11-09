@@ -86,8 +86,11 @@ function TopicsPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="mb-2 text-2xl font-semibold text-foreground">Topics</h1>
-      <p className="mb-8 text-muted-foreground">
+      <p className="mb-2 text-muted-foreground">
         Topics group your articles and appear in the site menu in this order.
+      </p>
+      <p className="mb-8 text-sm text-muted-foreground">
+        A topic can only be deleted once it has no articles. Move them to another topic first.
       </p>
 
       <form
