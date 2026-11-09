@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export function Button({ asChild, children, className, variant, size, ...props }: ButtonProps) {
   if (!asChild)
     return (
-      <BaseButton {...props} variant={variant} size={size} className={className}>
+      <BaseButton {...props} variant={variant} size={size} className={cn("reader-control", className)}>
         {children}
       </BaseButton>
     );
@@ -20,6 +20,6 @@ export function Button({ asChild, children, className, variant, size, ...props }
   if (!isValidElement<HTMLAttributes<HTMLElement>>(child)) return null;
   return cloneElement(child as ReactElement<HTMLAttributes<HTMLElement>>, {
     ...props,
-    className: cn(buttonVariants({ variant, size }), className, child.props.className),
+    className: cn(buttonVariants({ variant, size }), "reader-control", className, child.props.className),
   });
 }

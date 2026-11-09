@@ -76,7 +76,7 @@ export function ReaderArticle({ slug }: { slug: string }) {
   const nextCard = nextRead ? data.related.find((r) => r.slug === nextRead.slug) : undefined;
   const related = data.related.filter((r) => r.slug !== nextRead?.slug);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
+    <div className="reader-article mx-auto max-w-6xl px-4 py-12 sm:px-8">
       <ReadingProgress />
       <article>
         <div className="mx-auto max-w-3xl">
@@ -177,7 +177,7 @@ export function ReaderArticle({ slug }: { slug: string }) {
           <div
             aria-label="Share article"
             role="group"
-            className="flex flex-wrap items-center gap-2 border-y border-border py-2"
+            className="reader-share flex flex-wrap items-center gap-2 border-y border-border py-2"
           >
             <span className="mr-2 text-sm text-muted-foreground">Share</span>
             <Button
@@ -232,7 +232,7 @@ export function ReaderArticle({ slug }: { slug: string }) {
           </aside>
         </div>
       </article>
-      <section aria-labelledby="keep-reading" className="mx-auto mt-16 max-w-6xl">
+      {(nextRead || related.length > 0) && <section aria-labelledby="keep-reading" className="reader-keep-reading mx-auto mt-16 max-w-6xl">
         <h2 id="keep-reading" className="mb-8 text-h2">
           Keep reading
         </h2>
@@ -268,7 +268,10 @@ export function ReaderArticle({ slug }: { slug: string }) {
             Back to blog
           </Link>
         </Button>
-      </section>
+      </section>}
+      {!nextRead && related.length === 0 && <Button asChild variant="link" className="mt-8 px-0">
+        <Link to="/articles"><ArrowLeft />Back to blog</Link>
+      </Button>}
     </div>
   );
 }
