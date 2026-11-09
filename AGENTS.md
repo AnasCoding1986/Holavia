@@ -40,3 +40,4 @@
 - Draft save completion may clear dirty state only when its captured edit revision still matches, so edits made during a request cannot be marked saved.
 - Restore is merge-only (src/lib/restore.ts): upsert by id in topics→images→articles→pages→settings order, never delete rows absent from the file, and undo its own writes on failure, because PostgREST has no transactions and schema changes are forbidden.
 - Topic, page and settings server functions live in site.functions.ts; backup/restore in backup.functions.ts; pure rules (settings-schema, backup-schema, topic-ops) are separate modules so tests exercise them directly.
+- Vercel cache headers live in vercel.json (public/_headers is ignored by Vercel); hashed /assets are immutable, HTML stays short-cached by app middleware.

@@ -116,11 +116,8 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 
 # Polish Step 4: Owner comfort, microcopy, entrance, headers
 
-- [ ] I1 pre-publish checklist (warnings) in the editor
-- [ ] I2 "View on site" after publish + share-card preview
-- [ ] I4 help text / empty states on Settings, Backup, Topics
-- [ ] J1 microcopy pass; J2 icon/spacing audit
-- [ ] E3 contact page two-column on desktop
-- [ ] /admin + owner Dashboard link (already built; re-verify, sitemap exclusion)
-- [ ] Dashboard stubs on reader pages (investigate)
-- [ ] Vercel cache headers (vercel.json)
+- [x] I1 pre-publish checklist, I2 View on site + share preview, I4 help text
+- [x] J1 one date format in dashboard; J2 audit (no changes needed); E3 contact two columns
+- [x] /admin, owner header link (existing), login/reset-password noindex header, vercel.json cache rules
+- [ ] Dashboard route stubs on reader pages: kept; TanStack's generated route tree needs every route's small loader stub to route correctly
+- [ ] Owner-signed-in check of /admin and Dashboard link: needs a real owner session (external Supabase)
