@@ -119,7 +119,9 @@ describe("Public article privacy and loading", () => {
     const result = await readDiscovery(client);
     expect(result.recent.map((row) => row.id)).toEqual(["first", "second", "third"]);
     expect(result.topics).toEqual([topic]);
-    expect(requests.find((url) => url.pathname.endsWith("/topics"))?.searchParams.get("order")).toBe("sort_order.asc,name.asc");
+    expect(
+      requests.find((url) => url.pathname.endsWith("/topics"))?.searchParams.get("order"),
+    ).toBe("sort_order.asc,name.asc");
     publishedOnly(requests);
   });
   it("returns the same not-found result for a draft slug and an unknown slug", async () => {

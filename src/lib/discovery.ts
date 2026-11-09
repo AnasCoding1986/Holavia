@@ -9,8 +9,11 @@ export function leafVariant(slug: string) {
 export function titleMatches(title: string, query: string) {
   const terms = new Set(query.toLocaleLowerCase("en").match(/[\p{L}\p{N}]+/gu) ?? []);
   terms.delete("or");
-  return title.split(/([\p{L}\p{N}]+)/gu).filter(Boolean).map((text) => ({
-    text,
-    matched: terms.has(text.toLocaleLowerCase("en")),
-  }));
+  return title
+    .split(/([\p{L}\p{N}]+)/gu)
+    .filter(Boolean)
+    .map((text) => ({
+      text,
+      matched: terms.has(text.toLocaleLowerCase("en")),
+    }));
 }

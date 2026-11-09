@@ -14,8 +14,12 @@ describe("public discovery rules", () => {
   });
   it("renders hostile title and query text safely without HTML insertion", () => {
     const title = '<script>alert("x")</script> Body';
-    const parts = titleMatches(title, '<script> body .*');
-    const html = renderToStaticMarkup(<h2>{parts.map((part, i) => part.matched ? <mark key={i}>{part.text}</mark> : part.text)}</h2>);
+    const parts = titleMatches(title, "<script> body .*");
+    const html = renderToStaticMarkup(
+      <h2>
+        {parts.map((part, i) => (part.matched ? <mark key={i}>{part.text}</mark> : part.text))}
+      </h2>,
+    );
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;");
     expect(html).toContain("<mark>Body</mark>");

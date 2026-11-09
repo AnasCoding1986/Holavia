@@ -46,8 +46,8 @@
 }
 
 @theme {
-  --font-sans: "Source Sans 3 Variable", "Source Sans 3 Fallback", ui-sans-serif, system-ui,
-    sans-serif;
+  --font-sans:
+    "Source Sans 3 Variable", "Source Sans 3 Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces Variable", "Fraunces Fallback", Georgia, serif;
 
   /* Heading scale: mobile-first, growing slightly on desktop. Body is 18px/1.65 (see base). */

@@ -43,12 +43,14 @@ export function ReaderHome({ page }: { page: number }) {
           </section>
         )}
         <section aria-labelledby="explore-label" className="border-b border-sage py-8 md:py-16">
-          <h2 id="explore-label" className="mb-6 text-h3">Explore by topic</h2>
+          <h2 id="explore-label" className="mb-6 text-h3">
+            Explore by topic
+          </h2>
           <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" asChild className="rounded-full">
-            <Link to="/articles">All</Link>
-          </Button>
-          <TopicLinks topics={data.topics} />
+            <Button variant="secondary" asChild className="rounded-full">
+              <Link to="/articles">All</Link>
+            </Button>
+            <TopicLinks topics={data.topics} />
           </div>
         </section>
         <section id="latest" className="scroll-mt-8 py-8 md:py-24">

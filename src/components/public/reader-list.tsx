@@ -53,9 +53,11 @@ export function ReaderList({
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
       <h1 className="text-h1">{title}</h1>
-      {data.kind === "topic" && <p className="mt-4 text-muted-foreground">
-        {data.list.total} {data.list.total === 1 ? "note" : "notes"}
-      </p>}
+      {data.kind === "topic" && (
+        <p className="mt-4 text-muted-foreground">
+          {data.list.total} {data.list.total === 1 ? "note" : "notes"}
+        </p>
+      )}
       {data.kind === "articles" && (
         <p className="mt-4 text-muted-foreground">Notes on body, mind and soul.</p>
       )}
@@ -68,14 +70,22 @@ export function ReaderList({
             {q && !data.list.total
               ? `No notes found for “${q}”.`
               : q
-              ? `${data.list.total} ${data.list.total === 1 ? "result" : "results"} for “${q}”`
-              : "What would you like to read about?"}
+                ? `${data.list.total} ${data.list.total === 1 ? "result" : "results"} for “${q}”`
+                : "What would you like to read about?"}
           </p>
-          {!data.list.total && <>
-            {q && <p className="mt-4 text-muted-foreground">Try checking the spelling, or using a simpler word.</p>}
-            <div className="mt-6"><TopicLinks topics={data.topics} /></div>
-            {!q && <RecentNotes rows={data.recent} />}
-          </>}
+          {!data.list.total && (
+            <>
+              {q && (
+                <p className="mt-4 text-muted-foreground">
+                  Try checking the spelling, or using a simpler word.
+                </p>
+              )}
+              <div className="mt-6">
+                <TopicLinks topics={data.topics} />
+              </div>
+              {!q && <RecentNotes rows={data.recent} />}
+            </>
+          )}
         </>
       )}
       <div className="mt-12">
