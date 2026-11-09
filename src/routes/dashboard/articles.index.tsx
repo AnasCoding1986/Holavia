@@ -1,3 +1,4 @@
+import { englishDate } from "@/lib/public-types";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -496,13 +497,7 @@ function ArticlesPage() {
               html={preview.body_html}
               readingTime={preview.reading_time_minutes}
               date={
-                preview.published_at
-                  ? new Date(preview.published_at).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "Not published yet"
+                preview.published_at ? englishDate(preview.published_at) : "Not published yet"
               }
             />
           ) : null}
