@@ -1,4 +1,4 @@
-import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { Link, useRouter, useMatches, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { Button } from "./reader-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -195,8 +195,9 @@ export function ReaderPending() {
 }
 export function ReaderNotFound() {
   const router = useRouter();
+  const initial = useMatches({ select: (matches) => matches[0]?.loaderData?.discovery });
   const { data, isPending } = useQuery(
-    readerQuery("discovery"),
+    { ...readerQuery("discovery"), initialData: initial, enabled: !initial },
     router.options.context.queryClient,
   );
   return (
