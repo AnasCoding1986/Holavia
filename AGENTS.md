@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,9 +8,11 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
 ## Rules
+
 - Every dashboard server function uses `requireOwner` (src/lib/require-owner.ts): it validates the bearer session and has_role owner server-side, so UI checks are never the only gate.
 - `/dashboard` is a client-only (`ssr: false`) layout whose beforeLoad checks session + owner role; the session lives in browser storage, which SSR cannot read.
 - Never import `client.server` (enforced by ESLint): the app must not use the service-role key.
@@ -24,6 +27,7 @@
 - `/admin` resolves access only on the client; public dashboard navigation checks the existing owner RPC after hydration in an uncached query and reserves space, keeping anonymous SSR cacheable and stable.
 
 ## Design system (Step 4)
+
 - All visual values come from tokens in src/styles.css (oklch colors, spacing 4–96px scale, radius sm/md/lg/pill, one --shadow-soft). No one-off colors, sizes or spacing in components.
 - Light theme only. Fonts: Fraunces Variable (headings, 500–600) and Source Sans 3 Variable (body 18px/1.65), self-hosted Latin files defined in src/styles.css; both are preloaded on reader paths with matched local fallbacks.
 - sage is for backgrounds/chips/dividers only (never text on cream); terracotta text/links use terracotta-text (#96492E); small text never below 14px (text-sm).

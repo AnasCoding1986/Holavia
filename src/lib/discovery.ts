@@ -14,6 +14,8 @@ export function titleMatches(title: string, query: string) {
     .filter(Boolean)
     .map((text) => ({
       text,
-      matched: /^[\p{L}\p{N}]+$/u.test(text) && [...terms].some((term) => text.toLocaleLowerCase("en").startsWith(term)),
+      matched:
+        /^[\p{L}\p{N}]+$/u.test(text) &&
+        [...terms].some((term) => text.toLocaleLowerCase("en").startsWith(term)),
     }));
 }

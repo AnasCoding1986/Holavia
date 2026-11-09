@@ -155,10 +155,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "icon", href: "/icon-192.png", sizes: "192x192", type: "image/png" },
         { rel: "apple-touch-icon", href: "/icon-512.png", type: "image/png" },
         { rel: "manifest", href: "/site.webmanifest" },
-        ...(matches.some((m) => isReaderPath(m.pathname)) ? [
-          { rel: "alternate", type: "application/rss+xml", title: "Holavia", href: new URL("/rss.xml", loaderData?.origin ?? "http://localhost").href },
-          { rel: "preload", as: "font", type: "font/woff2", href: frauncesWoff2, crossOrigin: "anonymous" },
-        ] : []),
+        ...(matches.some((m) => isReaderPath(m.pathname))
+          ? [
+              {
+                rel: "alternate",
+                type: "application/rss+xml",
+                title: "Holavia",
+                href: new URL("/rss.xml", loaderData?.origin ?? "http://localhost").href,
+              },
+              {
+                rel: "preload",
+                as: "font",
+                type: "font/woff2",
+                href: frauncesWoff2,
+                crossOrigin: "anonymous",
+              },
+            ]
+          : []),
         {
           rel: "preload",
           as: "font",

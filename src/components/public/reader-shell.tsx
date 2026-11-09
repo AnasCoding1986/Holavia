@@ -268,7 +268,9 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                   <Link to={to}>{label}</Link>
                 </Button>
               ))}
-              <Button asChild variant="link" className="px-0"><a href="/rss.xml">RSS</a></Button>
+              <Button asChild variant="link" className="px-0">
+                <a href="/rss.xml">RSS</a>
+              </Button>
             </nav>
             {links.length > 0 && (
               <div className="flex flex-wrap gap-4">

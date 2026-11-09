@@ -40,7 +40,15 @@ export function ReaderPage({ slug }: { slug: string }) {
         </p>
       )}
       {slug === "contact" && accessKey && (
-        <Suspense fallback={<div className="mt-12 min-h-96" aria-busy="true"><Skeleton className="h-96 w-full" /></div>}><ContactForm accessKey={accessKey} email={settings.contact_email || null} /></Suspense>
+        <Suspense
+          fallback={
+            <div className="mt-12 min-h-96" aria-busy="true">
+              <Skeleton className="h-96 w-full" />
+            </div>
+          }
+        >
+          <ContactForm accessKey={accessKey} email={settings.contact_email || null} />
+        </Suspense>
       )}
       {slug === "contact" && (
         <address className="mt-8 border-t border-border pt-8 not-italic">

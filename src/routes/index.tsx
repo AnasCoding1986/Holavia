@@ -12,7 +12,10 @@ export const Route = createFileRoute("/")({
   search: { middlewares: [stripSearchParams({ page: 1 })] },
   loaderDeps: ({ search }) => ({ page: search.page }),
   loader: async ({ context, deps }) => {
-    const [, home] = await Promise.all([context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(readerQuery("home", deps))]);
+    const [, home] = await Promise.all([
+      context.queryClient.ensureQueryData(settingsQuery),
+      context.queryClient.ensureQueryData(readerQuery("home", deps)),
+    ]);
     return home;
   },
   head: ({ loaderData, match }) =>

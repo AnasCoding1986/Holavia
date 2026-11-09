@@ -21,6 +21,13 @@ export function Logo({
   lowPriority?: boolean;
 }) {
   return (
-    <img src={logoImage} alt="Holavia" {...(lowPriority ? { width: 1196, height: 333, fetchPriority: "low" as const, decoding: "async" as const } : {})} className={cn("w-auto", SIZES[size], className)} />
+    <img
+      src={logoImage}
+      alt="Holavia"
+      {...(lowPriority
+        ? { width: 1196, height: 333, fetchPriority: "low" as const, decoding: "async" as const }
+        : {})}
+      className={cn("w-auto", SIZES[size], className)}
+    />
   );
 }

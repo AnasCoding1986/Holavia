@@ -9,11 +9,19 @@ describe("public discovery rules", () => {
   });
   it("matches title word prefixes case-insensitively, not query operators", () => {
     const parts = titleMatches("Mind, mindful BODY or soul", "mind OR body");
-    expect(parts.filter((part) => part.matched).map((part) => part.text)).toEqual(["Mind", "mindful", "BODY"]);
+    expect(parts.filter((part) => part.matched).map((part) => part.text)).toEqual([
+      "Mind",
+      "mindful",
+      "BODY",
+    ]);
     expect(parts.map((part) => part.text).join("")).toBe("Mind, mindful BODY or soul");
   });
   it("highlights Sleeping for sleep without matching asleep", () => {
-    expect(titleMatches("Sleeping well, not asleep", "sleep").filter((p) => p.matched).map((p) => p.text)).toEqual(["Sleeping"]);
+    expect(
+      titleMatches("Sleeping well, not asleep", "sleep")
+        .filter((p) => p.matched)
+        .map((p) => p.text),
+    ).toEqual(["Sleeping"]);
   });
   it("renders hostile title and query text safely without HTML insertion", () => {
     const title = '<script>alert("x")</script> Body';

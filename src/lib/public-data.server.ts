@@ -204,7 +204,13 @@ export async function readArticle(client: Client, slug: string) {
 export async function readFeedEntries(client: Client) {
   const articles: import("@/lib/rss").FeedArticle[] = [];
   for (let from = 0; ; from += 500) {
-    const { data, error } = await client.from("articles").select("slug,title,excerpt,published_at").eq("status", "published").order("published_at", { ascending: false }).order("id").range(from, from + 499);
+    const { data, error } = await client
+      .from("articles")
+      .select("slug,title,excerpt,published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .order("id")
+      .range(from, from + 499);
     fail(error);
     articles.push(...(data ?? []));
     if (!data || data.length < 500) break;

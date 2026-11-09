@@ -32,7 +32,8 @@ export function canonicalUrl(origin: string, path: string, page = 1) {
 
 export function shareImage(origin: string, image?: PublicImage | null) {
   const widths = image?.widths.filter((w) => Number.isInteger(w) && w > 0) ?? [];
-  const width = [...widths].sort((a, b) => Math.abs(a - 1200) - Math.abs(b - 1200) || a - b)[0] ?? 0;
+  const width =
+    [...widths].sort((a, b) => Math.abs(a - 1200) - Math.abs(b - 1200) || a - b)[0] ?? 0;
   if (image && width && image.width && image.height) {
     return {
       url: new URL(mediaPath(image.storage_path, width), origin).href,
@@ -117,7 +118,25 @@ export function readerHead(options: {
         ? [{ property: "article:modified_time", content: article.updated_at }]
         : []),
     ],
-    links: [{ rel: "canonical", href: url }, ...(article?.cover ? [{ rel: "preload", as: "image", href: resolveMediaUrl(mediaPath(article.cover.storage_path, defaultWidth(article.cover.widths))), imageSrcSet: resolveSrcset(mediaSrcset(article.cover.storage_path, article.cover.widths)), imageSizes: "(min-width: 1152px) 1152px, 100vw", fetchPriority: "high" as const }] : [])],
+    links: [
+      { rel: "canonical", href: url },
+      ...(article?.cover
+        ? [
+            {
+              rel: "preload",
+              as: "image",
+              href: resolveMediaUrl(
+                mediaPath(article.cover.storage_path, defaultWidth(article.cover.widths)),
+              ),
+              imageSrcSet: resolveSrcset(
+                mediaSrcset(article.cover.storage_path, article.cover.widths),
+              ),
+              imageSizes: "(min-width: 1152px) 1152px, 100vw",
+              fetchPriority: "high" as const,
+            },
+          ]
+        : []),
+    ],
     scripts: (options.jsonLd?.(seo, url) ?? []).map((data) => ({
       type: "application/ld+json",
       children: jsonLdText(data),
@@ -157,7 +176,18 @@ export function websiteLd(seo: ReaderSeo) {
 }
 
 export function organizationLd(seo: ReaderSeo) {
-  return { "@context": "https://schema.org", "@type": "Organization", name: blogName(seo), url: canonicalUrl(seo.origin, "/"), logo: { "@type": "ImageObject", url: new URL("/icon-512.png", seo.origin).href, width: 512, height: 512 } };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: blogName(seo),
+    url: canonicalUrl(seo.origin, "/"),
+    logo: {
+      "@type": "ImageObject",
+      url: new URL("/icon-512.png", seo.origin).href,
+      width: 512,
+      height: 512,
+    },
+  };
 }
 
 export function breadcrumbLd(seo: ReaderSeo, items: { name: string; path: string }[]) {
@@ -187,7 +217,13 @@ export function blogPostingLd(
     headline: article.title,
     description,
     image: { "@type": "ImageObject", url: image.url, width: image.width, height: image.height },
-    wordCount: article.word_count ?? article.body_html.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length,
+    wordCount:
+      article.word_count ??
+      article.body_html
+        .replace(/<[^>]*>/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length,
     articleSection: article.topic?.name,
     inLanguage: "en",
     ...(article.published_at ? { datePublished: article.published_at } : {}),
