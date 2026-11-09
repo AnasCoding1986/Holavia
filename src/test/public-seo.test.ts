@@ -31,6 +31,7 @@ const article: PublicArticle = {
   topic: { id: "food", slug: "food", name: "Food", sort_order: 1 },
   cover: null,
   body_html: "<p>Oats</p>",
+  toc: [],
 };
 function values(head: ReturnType<typeof readerHead>) {
   return Object.fromEntries(

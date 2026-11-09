@@ -16,6 +16,6 @@ describe("addHeadingIds", () => {
   it("marks References case-insensitively, decodes labels", () => {
     const r = addHeadingIds("<h2>references</h2><h2>Mind &amp; body</h2><h2>C</h2>");
     expect(r.html).toContain("data-sources");
-    expect(r.toc[1].text).toBe("Mind & body");
+    expect(r.toc[1]?.text).toBe("Mind & body");
   });
 });
