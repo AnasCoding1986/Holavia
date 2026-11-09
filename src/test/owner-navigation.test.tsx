@@ -25,7 +25,11 @@ import { Route as adminRoute } from "@/routes/admin";
 
 function renderShell() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={client}><ReaderShell>Body</ReaderShell></QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>
+      <ReaderShell>Body</ReaderShell>
+    </QueryClientProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -54,7 +58,10 @@ describe("owner-only public navigation", () => {
     fixture.hydrated = true;
     fixture.check.mockResolvedValue({ status: "owner", email: "" });
     renderShell();
-    expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
+    expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
   });
 });
 

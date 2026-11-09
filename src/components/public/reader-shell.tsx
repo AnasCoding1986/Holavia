@@ -221,7 +221,11 @@ export function ReaderShell({ children }: { children: ReactNode }) {
                   <div className="min-h-11">
                     {isOwner && (
                       <SheetClose asChild>
-                        <Button variant="ghost" className="w-full justify-start gap-2 text-sm" asChild>
+                        <Button
+                          variant="ghost"
+                          className="w-full justify-start gap-2 text-sm"
+                          asChild
+                        >
                           <Link to="/dashboard">
                             <LayoutDashboard className="size-4" aria-hidden="true" />
                             Dashboard
