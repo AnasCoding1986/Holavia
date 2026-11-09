@@ -730,9 +730,7 @@ function EditorPage() {
             html={body.html}
             cover={cover}
             readingTime={readingTimeMinutes(body.text)}
-            date={
-              publishedAt ? englishDate(publishedAt) : "Not published yet"
-            }
+            date={publishedAt ? englishDate(publishedAt) : "Not published yet"}
             onClose={closePreview}
           />
         </div>

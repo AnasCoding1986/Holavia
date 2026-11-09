@@ -233,8 +233,7 @@ function PicturesPage() {
                   <p className="line-clamp-1 text-sm text-muted-foreground">{img.caption}</p>
                 ) : null}
                 <p className="text-sm text-muted-foreground">
-                  {formatBytes(img.bytes)} ·{" "}
-                  {englishDate(img.created_at)}
+                  {formatBytes(img.bytes)} · {englishDate(img.created_at)}
                 </p>
                 <div className="mt-1 flex gap-1">
                   <Button

@@ -496,9 +496,7 @@ function ArticlesPage() {
               topicName={topicName(preview.topic_id)}
               html={preview.body_html}
               readingTime={preview.reading_time_minutes}
-              date={
-                preview.published_at ? englishDate(preview.published_at) : "Not published yet"
-              }
+              date={preview.published_at ? englishDate(preview.published_at) : "Not published yet"}
             />
           ) : null}
         </DialogContent>

@@ -38,56 +38,56 @@ export function ReaderPage({ slug }: { slug: string }) {
             : undefined
         }
       >
-      <div>
-      {data.body_html.replace(/<[^>]*>/g, "").trim() || data.body_html.includes("<img") ? (
-        <div
-          className="prose-article mt-8 break-words"
-          dangerouslySetInnerHTML={{ __html: resolveMediaHtml(data.body_html) }}
-        />
-      ) : (
-        <p className="mt-8 text-muted-foreground">
-          This page is being written. Please check back soon.
-        </p>
-      )}
-      {slug === "contact" && (links.length > 0 || settings.contact_email) && (
-        <address className="mt-8 border-t border-border pt-8 not-italic">
-          {settings.contact_email && (
-            <a
-              className="inline-flex min-h-11 items-center break-all text-terracotta-text underline"
-              href={`mailto:${settings.contact_email}`}
-            >
-              {settings.contact_email}
-            </a>
+        <div>
+          {data.body_html.replace(/<[^>]*>/g, "").trim() || data.body_html.includes("<img") ? (
+            <div
+              className="prose-article mt-8 break-words"
+              dangerouslySetInnerHTML={{ __html: resolveMediaHtml(data.body_html) }}
+            />
+          ) : (
+            <p className="mt-8 text-muted-foreground">
+              This page is being written. Please check back soon.
+            </p>
           )}
-          {links.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-6">
-              {links.map(({ label, url }) => (
+          {slug === "contact" && (links.length > 0 || settings.contact_email) && (
+            <address className="mt-8 border-t border-border pt-8 not-italic">
+              {settings.contact_email && (
                 <a
-                  key={url}
-                  className="inline-flex min-h-11 items-center capitalize text-terracotta-text underline"
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center break-all text-terracotta-text underline"
+                  href={`mailto:${settings.contact_email}`}
                 >
-                  {label}
+                  {settings.contact_email}
                 </a>
-              ))}
-            </div>
+              )}
+              {links.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-6">
+                  {links.map(({ label, url }) => (
+                    <a
+                      key={url}
+                      className="inline-flex min-h-11 items-center capitalize text-terracotta-text underline"
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </address>
           )}
-        </address>
-      )}
-      </div>
-      {slug === "contact" && accessKey && (
-        <Suspense
-          fallback={
-            <div className="mt-12 min-h-96" aria-busy="true">
-              <Skeleton className="h-96 w-full" />
-            </div>
-          }
-        >
-          <ContactForm accessKey={accessKey} email={settings.contact_email || null} />
-        </Suspense>
-      )}
+        </div>
+        {slug === "contact" && accessKey && (
+          <Suspense
+            fallback={
+              <div className="mt-12 min-h-96" aria-busy="true">
+                <Skeleton className="h-96 w-full" />
+              </div>
+            }
+          >
+            <ContactForm accessKey={accessKey} email={settings.contact_email || null} />
+          </Suspense>
+        )}
       </div>
     </div>
   );
