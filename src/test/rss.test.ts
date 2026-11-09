@@ -9,12 +9,29 @@ import type { Database } from "@/integrations/supabase/types";
 describe("public feed and sharing", () => {
   it("feed database query explicitly filters published articles", async () => {
     const filters: [string, string][] = [];
-    const rows = [{ slug: "published", title: "Published", excerpt: null, published_at: null, status: "published" }, { slug: "draft", title: "Draft", excerpt: null, published_at: null, status: "draft" }];
+    const rows = [
+      {
+        slug: "published",
+        title: "Published",
+        excerpt: null,
+        published_at: null,
+        status: "published",
+      },
+      { slug: "draft", title: "Draft", excerpt: null, published_at: null, status: "draft" },
+    ];
     const query = {
       select: () => query,
-      eq: (column: string, value: string) => { filters.push([column, value]); return query; },
+      eq: (column: string, value: string) => {
+        filters.push([column, value]);
+        return query;
+      },
       order: () => query,
-      range: async () => ({ data: rows.filter((row) => filters.every(([column, value]) => row[column as keyof typeof row] === value)), error: null }),
+      range: async () => ({
+        data: rows.filter((row) =>
+          filters.every(([column, value]) => row[column as keyof typeof row] === value),
+        ),
+        error: null,
+      }),
     };
     const client = { from: () => query } as unknown as SupabaseClient<Database>;
     expect((await readFeedEntries(client)).map((row) => row.slug)).toEqual(["published"]);
