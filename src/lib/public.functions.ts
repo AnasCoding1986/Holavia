@@ -13,7 +13,7 @@ export const publicSettingsFn = createServerFn({ method: "GET" }).handler(async 
   return { ...settings, topics };
 });
 const input = z.object({
-  kind: z.enum(["home", "articles", "article", "topics", "topic", "search", "page"]),
+  kind: z.enum(["home", "articles", "article", "topics", "topic", "search", "page", "discovery"]),
   slug: z.string().max(200).default(""),
   q: z.string().max(300).default(""),
   page: z.number().default(1),
@@ -49,13 +49,18 @@ export const publicReaderFn = createServerFn({ method: "GET" })
         return { kind: "topics" as const, seo, topics: await api.readTopicCounts(client) };
       case "topic":
         return { kind: "topic" as const, seo, ...(await api.readTopic(client, data.slug, page)) };
-      case "search":
+      case "search": {
+        const list = await api.readSearch(client, data.q, page);
         return {
           kind: "search" as const,
           seo,
           q: data.q,
-          list: await api.readSearch(client, data.q, page),
+          list,
+          ...(!list.total ? await api.readDiscovery(client) : { topics: [], recent: [] }),
         };
+      }
+      case "discovery":
+        return { kind: "discovery" as const, seo, ...(await api.readDiscovery(client)) };
       case "page":
         return { kind: "page" as const, seo, ...(await api.readPage(client, data.slug)) };
     }

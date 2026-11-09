@@ -1,19 +1,31 @@
-import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { Link, useRouter, useMatches, type ErrorComponentProps } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { Button } from "./reader-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Picture } from "@/components/picture";
-import type { PublicCard, PublicList } from "@/lib/public-types";
+import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
+import { readerQuery } from "@/lib/public-query";
+import { leafVariant, titleMatches } from "@/lib/discovery";
+import type { PublicCard, PublicList, PublicTopic } from "@/lib/public-types";
 
 export function ReaderCard({
   article,
   prominent = false,
+  query = "",
 }: {
   article: PublicCard;
   prominent?: boolean;
+  query?: string;
 }) {
   return (
-    <article className={prominent ? "grid items-center gap-8 md:grid-cols-2" : "min-w-0"}>
+    <article
+      className={
+        prominent
+          ? "reader-card grid items-center gap-6 md:grid-cols-2 md:gap-12"
+          : "reader-card min-w-0"
+      }
+    >
       <Link
         to="/articles/$slug"
         params={{ slug: article.slug }}
@@ -32,10 +44,10 @@ export function ReaderCard({
                 : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             }
             priority={prominent}
-            className="h-full w-full object-cover"
+            className="reader-cover h-full w-full object-cover"
           />
         ) : (
-          <LeafPanel />
+          <LeafPanel slug={article.slug} />
         )}
       </Link>
       <div>
@@ -52,16 +64,23 @@ export function ReaderCard({
           <span aria-hidden="true">·</span>
           <span>{article.reading_time_minutes} min read</span>
         </p>
-        {prominent && (
-          <p className="mt-4 text-sm font-medium uppercase text-muted-foreground">In focus</p>
-        )}
         <h2 className={prominent ? "mt-4 text-h2" : "mt-2 text-h3"}>
           <Link
             to="/articles/$slug"
             params={{ slug: article.slug }}
-            className="break-words hover:text-terracotta-text"
+            className="reader-card-title break-words"
           >
-            {article.title}
+            {query
+              ? titleMatches(article.title, query).map((part, index) =>
+                  part.matched ? (
+                    <mark key={index} className="bg-secondary text-foreground">
+                      {part.text}
+                    </mark>
+                  ) : (
+                    part.text
+                  ),
+                )
+              : article.title}
           </Link>
         </h2>
         <p className="mt-4 line-clamp-3 text-muted-foreground">{article.excerpt}</p>
@@ -80,14 +99,16 @@ export function ReaderCard({
 export function ReaderGrid({
   rows,
   empty = "There are no notes here yet.",
+  query = "",
 }: {
   rows: PublicCard[];
   empty?: string;
+  query?: string;
 }) {
   return rows.length ? (
     <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((article) => (
-        <ReaderCard key={article.id} article={article} />
+        <ReaderCard key={article.id} article={article} query={query} />
       ))}
     </div>
   ) : (
@@ -173,6 +194,21 @@ export function ReaderPending() {
   );
 }
 export function ReaderNotFound() {
+  const router = useRouter();
+  const initial = useMatches({
+    select: (matches) => {
+      const rootData = matches[0]?.loaderData;
+      return rootData && "discovery" in rootData ? rootData.discovery : undefined;
+    },
+  });
+  const { data, isPending } = useQuery(
+    {
+      ...readerQuery("discovery"),
+      ...(initial ? { initialData: initial } : {}),
+      enabled: !initial,
+    },
+    router.options.context.queryClient,
+  );
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8">
       <p className="text-terracotta-text">404</p>
@@ -190,6 +226,16 @@ export function ReaderNotFound() {
         <Button asChild variant="outline">
           <Link to="/">Go home</Link>
         </Button>
+      </div>
+      <div className="mt-8 max-w-xl">
+        <DiscoverySearch id="not-found-search" />
+      </div>
+      <div className="min-h-96">
+        {isPending ? (
+          <ReaderPending />
+        ) : data?.kind === "discovery" ? (
+          <RecentNotes rows={data.recent} />
+        ) : null}
       </div>
     </div>
   );
@@ -214,20 +260,67 @@ export function ReaderError({ reset }: ErrorComponentProps) {
 }
 
 /** Calm brand leaf pattern shown when an article has no cover picture. */
-function LeafPanel() {
+function LeafPanel({ slug }: { slug: string }) {
+  const variant = leafVariant(slug);
+  const transforms = [
+    "",
+    "translate(160 0) scale(-1 1)",
+    "translate(160 90) rotate(180)",
+    "translate(0 90) scale(1 -1)",
+  ];
   return (
     <svg
       viewBox="0 0 160 90"
       aria-hidden="true"
-      className="h-full w-full"
+      className="reader-cover h-full w-full"
       preserveAspectRatio="xMidYMid slice"
     >
-      <rect width="160" height="90" className="fill-secondary" />
-      <path d="M20 84 Q80 64 136 14" className="fill-none stroke-primary" strokeWidth="1.5" />
-      <path d="M50 72 Q30 44 54 38 Q74 50 50 72Z" className="fill-sage" />
-      <path d="M80 56 Q70 26 92 22 Q110 36 80 56Z" className="fill-primary" />
-      <path d="M106 38 Q106 8 128 8 Q140 22 106 38Z" className="fill-sage" />
-      <path d="M70 64 Q98 52 106 70 Q90 86 70 64Z" className="fill-terracotta-soft" />
+      <rect width="160" height="90" className={variant % 2 ? "fill-muted" : "fill-secondary"} />
+      <g transform={transforms[variant]}>
+        <path d="M20 84 Q80 64 136 14" className="fill-none stroke-primary" strokeWidth="1.5" />
+        <path d="M50 72 Q30 44 54 38 Q74 50 50 72Z" className="fill-sage" />
+        <path d="M80 56 Q70 26 92 22 Q110 36 80 56Z" className="fill-primary" />
+        <path d="M106 38 Q106 8 128 8 Q140 22 106 38Z" className="fill-sage" />
+        <path d="M70 64 Q98 52 106 70 Q90 86 70 64Z" className="fill-terracotta-soft" />
+      </g>
     </svg>
+  );
+}
+
+export function TopicLinks({ topics }: { topics: PublicTopic[] }) {
+  return (
+    <nav aria-label="Explore by topic" className="flex flex-wrap gap-2">
+      {topics.map((topic) => (
+        <Button key={topic.id} asChild variant="outline" className="rounded-full">
+          <Link to="/topics/$slug" params={{ slug: topic.slug }}>
+            {topic.name}
+          </Link>
+        </Button>
+      ))}
+    </nav>
+  );
+}
+
+export function RecentNotes({ rows }: { rows: PublicCard[] }) {
+  if (!rows.length) return null;
+  return (
+    <section className="mt-12 border-t border-sage pt-8" aria-label="Recent notes">
+      <h2 className="mb-8 text-h3">Latest notes</h2>
+      <ReaderGrid rows={rows} />
+    </section>
+  );
+}
+
+function DiscoverySearch({ id }: { id: string }) {
+  return (
+    <form action="/search" method="get" role="search" className="flex min-w-0 gap-2">
+      <label htmlFor={id} className="sr-only">
+        Search notes
+      </label>
+      <Input id={id} name="q" type="search" placeholder="Search notes…" maxLength={300} />
+      <Button size="icon" type="submit" aria-label="Search">
+        <Search />
+      </Button>
+    </form>
   );
 }

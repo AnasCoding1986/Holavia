@@ -9,6 +9,7 @@ import {
   readSearch,
   readTopic,
   readTopicCounts,
+  readDiscovery,
 } from "@/lib/public-data.server";
 import { cacheReaderResponse } from "@/lib/public-path";
 import { PUBLIC_CACHE_CONTROL, showUpdatedDate } from "@/lib/public-types";
@@ -107,6 +108,22 @@ function publishedOnly(requests: URL[]) {
     expect(url.searchParams.get("status")).toBe("eq.published");
 }
 describe("Public article privacy and loading", () => {
+  it("discovery returns three newest published notes and ordered database topics, never drafts", async () => {
+    const { client, requests } = fixture([
+      article("old", "published", { published_at: "2026-10-26T12:00:00Z" }),
+      article("third", "published", { published_at: "2026-10-27T12:00:00Z" }),
+      article("second", "published", { published_at: "2026-10-28T12:00:00Z" }),
+      article("first"),
+      article("secret", "draft", { published_at: "2026-10-30T12:00:00Z" }),
+    ]);
+    const result = await readDiscovery(client);
+    expect(result.recent.map((row) => row.id)).toEqual(["first", "second", "third"]);
+    expect(result.topics).toEqual([topic]);
+    expect(
+      requests.find((url) => url.pathname.endsWith("/topics"))?.searchParams.get("order"),
+    ).toBe("sort_order.asc,name.asc");
+    publishedOnly(requests);
+  });
   it("returns the same not-found result for a draft slug and an unknown slug", async () => {
     const { client, requests } = fixture([article("private-draft", "draft")]);
     for (const slug of ["private-draft", "missing"]) {

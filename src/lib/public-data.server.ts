@@ -147,6 +147,13 @@ export async function readHome(client: Client, page: number) {
     }),
   };
 }
+export async function readDiscovery(client: Client) {
+  const [topics, latest] = await Promise.all([
+    readTopics(client),
+    readList(client, { pageSize: 3 }),
+  ]);
+  return { topics, recent: latest.rows };
+}
 export async function readArticle(client: Client, slug: string) {
   const { data, error } = await client
     .from("articles")

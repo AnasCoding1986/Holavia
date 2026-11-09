@@ -46,8 +46,8 @@
 }
 
 @theme {
-  --font-sans: "Source Sans 3 Variable", "Source Sans 3 Fallback", ui-sans-serif, system-ui,
-    sans-serif;
+  --font-sans:
+    "Source Sans 3 Variable", "Source Sans 3 Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces Variable", "Fraunces Fallback", Georgia, serif;
 
   /* Heading scale: mobile-first, growing slightly on desktop. Body is 18px/1.65 (see base). */
@@ -69,6 +69,8 @@
   --shadow-soft: 0 8px 24px -12px oklch(0.293 0.022 122.7 / 0.18);
 
   --animate-fade-in: fade-in 240ms ease-out both;
+  --cover-zoom: 1.02;
+  --feedback-duration: 240ms;
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -334,5 +336,19 @@
 @media print {
   .prose-article blockquote {
     color: inherit;
+  }
+}
+
+/* Shared public cards: keyboard and pointer receive the same quiet feedback. */
+.reader-cover {
+  transition: transform var(--feedback-duration) ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader-card:is(:hover, :focus-within) .reader-cover {
+    transform: scale(var(--cover-zoom));
+  }
+  .reader-card:is(:hover, :focus-within) .reader-card-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }

@@ -261,7 +261,7 @@ export function ReaderShell({ children }: { children: ReactNode }) {
               {[
                 { to: "/about", label: "About" },
                 { to: "/contact", label: "Contact" },
-                { to: "/health-note", label: "Health note" },
+                { to: "/health-note", label: "How we write" },
                 { to: "/privacy", label: "Privacy" },
               ].map(({ to, label }) => (
                 <Button key={to} asChild variant="link" className="px-0">
