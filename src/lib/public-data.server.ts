@@ -7,6 +7,7 @@ import { safePage } from "@/lib/public-types";
 import { sanitizeArticleHtml } from "@/lib/sanitize-article";
 import { metaDescription } from "@/lib/public-seo";
 import sanitizeHtml from "sanitize-html";
+import { boundedShareImage } from "@/lib/share-image.server";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -106,7 +107,7 @@ export async function readShareSettings(client: Client) {
     .eq("id", 1)
     .maybeSingle();
   fail(error);
-  return data ?? { blog_title: "Holavia", tagline: null, share: null };
+  return data ? { ...data, share: await boundedShareImage(data.share, process.env["SUPABASE_URL"] || "") } : { blog_title: "Holavia", tagline: null, share: null };
 }
 export async function readList(
   client: Client,
@@ -167,6 +168,7 @@ export async function readArticle(client: Client, slug: string) {
   const { html, toc } = addHeadingIds(sanitizeArticleHtml(data.body_html));
   const article = {
     ...fields,
+    cover: await boundedShareImage(fields.cover, process.env["SUPABASE_URL"] || ""),
     body_html: html,
     toc,
     word_count: body_text.trim().split(/\s+/).filter(Boolean).length,
