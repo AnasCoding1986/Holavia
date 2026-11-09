@@ -195,10 +195,12 @@ export function ReaderPending() {
 }
 export function ReaderNotFound() {
   const router = useRouter();
-  const initial = useMatches({ select: (matches) => {
-    const rootData = matches[0]?.loaderData;
-    return rootData && "discovery" in rootData ? rootData.discovery : undefined;
-  } });
+  const initial = useMatches({
+    select: (matches) => {
+      const rootData = matches[0]?.loaderData;
+      return rootData && "discovery" in rootData ? rootData.discovery : undefined;
+    },
+  });
   const { data, isPending } = useQuery(
     { ...readerQuery("discovery"), initialData: initial, enabled: !initial },
     router.options.context.queryClient,
