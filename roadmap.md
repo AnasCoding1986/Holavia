@@ -121,3 +121,7 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 - [x] /admin, owner header link (existing), login/reset-password noindex header, vercel.json cache rules
 - [ ] Dashboard route stubs on reader pages: kept; TanStack's generated route tree needs every route's small loader stub to route correctly
 - [ ] Owner-signed-in check of /admin and Dashboard link: needs a real owner session (external Supabase)
+
+# Footer
+
+- [x] Remove visible RSS link from footer (feed stays at /rss.xml and in head)
