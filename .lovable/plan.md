@@ -123,3 +123,145 @@ RSS feed. `/admin` shortcut. Pre-publish checklist and share-card preview. Readi
 - The "Style guide" item in the owner menu is a developer reference, not an owner tool.
 - `public/_headers` does nothing on Vercel. `vercel.json` handles caching.
 - Published articles don't autosave. Only drafts do.
+
+---
+
+# Part 2 — Backend technical inventory (read-only)
+
+Taken from the code and from read-only queries on holavia-prod. No secret values are shown.
+
+## 1. Database
+
+| Table | Columns (type) | Constraints / keys | Why it matters |
+|---|---|---|---|
+| topics | id uuid, name text, slug text, sort_order int, created_at timestamptz | PK id; slug unique | Owner-editable Body/Mind/Soul list, with a fixed order |
+| articles | id uuid, title, slug, excerpt, body_json jsonb, body_html, body_text, status text, topic_id uuid, cover_image_id uuid, featured bool, published_at, reading_time_minutes int, created_at, updated_at, search tsvector | PK; slug unique, lowercase-hyphen pattern; status is draft or published; reading time at least 1; topic FK **RESTRICT**; cover FK **SET NULL** | Main content. A topic can't be deleted while articles use it, and deleting a picture never deletes an article |
+| images | id, storage_path, alt_text, caption, width, height, widths int[], bytes int, created_at | PK | Picture details. Files live in storage |
+| pages | slug (PK), title, body_json, body_html, updated_at | slug only about / contact / health-note / privacy | Fixed static pages |
+| site_settings | id int, blog_title, tagline, home_welcome, footer_text, social_links jsonb, contact_email, profile_image_id, default_share_image_id, last_backup_at, updated_at | id must be 1 (single row); two image FKs SET NULL | Site-wide settings |
+| user_roles | id, user_id, role app_role | (user_id, role) unique; user_id → auth.users ON DELETE CASCADE | Holds the single owner role |
+
+**Indexes:** unique slugs; GIN index on articles.search (full-text search); unique partial index `featured = true` (the database itself allows only one featured article); (status, published_at desc) for public lists; topic_id.
+
+**Enum:** app_role = `owner` only.
+
+**Functions and triggers**
+
+| Name | What it does |
+|---|---|
+| has_role(user, role) — SECURITY DEFINER | Checks the role without RLS loops. Used by every policy |
+| articles_before_write (insert/update) | Sets published_at on first publish and never changes it. Makes a draft unfeatured |
+| set_updated_at (articles, pages, site_settings) | Updates the "updated" time. For articles, only real content changes count; status and featured changes don't |
+
+## 2. Security
+
+| Table | Public (anon) | Owner | Others signed in |
+|---|---|---|---|
+| articles | read only where status = published | full access | published only |
+| topics, pages, site_settings, images | read all | full access | read |
+| user_roles | none | read own row | read own row; insert, update and delete are denied for everyone |
+
+- **RLS is on for all 6 tables.**
+- **Drafts:** the public policy filters to `status = 'published'`. Public server reads also add a published-only filter, so drafts are blocked in both places.
+- **Owner check:** `requireOwner` middleware (src/lib/require-owner.ts) checks the session, then calls has_role as that user. Otherwise it returns 403.
+- **GRANTs:** my read query couldn't list the table grants, so this audit did not confirm them. Public reads and owner writes work in the app, so the grants needed for that exist.
+
+## 3. Auth
+
+| Item | Detail |
+|---|---|
+| Method | Supabase email and password only. No sign-up screen, no OAuth |
+| Session | Kept in browser storage. `attachSupabaseAuth` (src/start.ts) sends the token with each dashboard request |
+| Server check | `requireSupabaseAuth` checks the token with Supabase, then `requireOwner` checks the role |
+| Page gate | `/dashboard` is client-only. Its beforeLoad checks the session and owner role |
+| Login | Signs out any account that is not the owner |
+| Reset / change password | `resetPasswordForEmail` and `updateUser`. Sign out everywhere uses `signOut({scope:"global"})` |
+
+## 4. Server functions and routes
+
+| Group | Functions | Who can call | Validation |
+|---|---|---|---|
+| articles.functions.ts | listTopics, listArticles, getArticle, createDraft, saveDraft, updatePublished, setArticleStatus, setArticleFeatured, deleteArticle, overviewStats | owner | zod input checks, slug rules, server-side cleaning of HTML, picture markup rebuilt |
+| site.functions.ts | listTopicsWithCounts, create/update/move/deleteTopic, listPages, getPage, savePage, getSettings, saveSettings | owner | zod (settings-schema), fixed page slugs |
+| images.functions.ts | listImages, getImage, createImage, updateImage, imageUsage, deleteImage | owner | storage path pattern, alt text required |
+| backup.functions.ts | backupStatus, markBackup | owner | — |
+| public.functions.ts | publicSettings, publicReader | anyone | publishable key only, published-only, page numbers checked |
+| seo.functions.ts | siteRuntime | anyone | returns only the site address and the indexing decision |
+| Server routes | /media/$, /rss.xml, /sitemap.xml, /robots.txt | anyone | media path pattern; published-only data |
+
+There are no `/api/public` routes, no webhooks and no Supabase Edge Functions.
+
+## 5. Storage
+
+| Item | Detail |
+|---|---|
+| Bucket | `images`: public read, 3 MB limit, only image/webp allowed |
+| Policies | Only the owner can upload, update or delete, and only .webp files |
+| Processing | In the browser (image-process.ts): JPEG, PNG, WebP or HEIC up to 25 MB in, WebP out at 480, 960 and 1600 px, photo metadata removed |
+| References | Content stores only `/media/yyyy/uuid/width.webp`. The /media route redirects to storage, so storage could move without changing content |
+
+## 6. Content safety
+sanitize-html allowlist: p, h2, h3, strong, em, ul, ol, li, a, blockquote, figure, img, figcaption, br. Links allow only href, rel and target, with only http, https or mailto. Pictures must point to local `/media/` addresses. Anything else is removed. Cleaning runs on the server for articles, pages and restore.
+
+## 7. Performance and reliability
+
+| Item | Detail |
+|---|---|
+| HTML cache | Short cache for allowlisted public pages. Never for logged-in pages, the dashboard, server calls or errors |
+| Assets | vercel.json: hashed files cached 1 year; icons 1 week; manifest 1 day |
+| RSS | cached for 1 hour |
+| Share image check | file size checked once per image version |
+| Pagination | public lists 12 per page, search 9, dashboard articles 20, pictures 24 |
+| Keep-alive | **None.** There is no scheduled ping, so a free Supabase project can pause after a week without activity |
+| Backup | in the browser: a zip download (fflate) of all tables. Picture files are not included |
+| Restore | merge-only upsert in the order topics → images → articles → pages → settings. Never deletes rows. Undoes its own writes if something fails |
+
+## 8. Environment variables (names only)
+
+| Name | Where | Client-safe? |
+|---|---|---|
+| VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_ID | .env | yes |
+| VITE_WEB3FORMS_ACCESS_KEY | .env | yes (Web3Forms keys are meant to be public) |
+| SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_PROJECT_ID | .env, server | yes (not secret) |
+| SITE_URL | host setting | yes. It decides indexing and canonical links. Must be set on Vercel |
+| SUPABASE_SERVICE_ROLE_KEY, SUPABASE_DB_URL, SUPABASE_ANON_KEY, LOVABLE_API_KEY, LOVABLE_CRON_SECRET | Lovable integration secrets, not used by app code | **no.** Never expose them |
+
+## 9. Main packages
+
+| Package | Use |
+|---|---|
+| @tanstack/react-start, react-router, react-query | framework, routing, data cache |
+| react / react-dom 19 | UI |
+| @supabase/supabase-js | database and sign-in |
+| @tiptap/* | article and page editor |
+| sanitize-html | HTML cleaning |
+| zod, react-hook-form, @hookform/resolvers | checking inputs |
+| fflate | backup zip |
+| tailwindcss, tw-animate-css, clsx, tailwind-merge, class-variance-authority | styling |
+| @radix-ui/*, sonner, vaul, cmdk | dialogs, menus, toasts (template kit) |
+| lucide-react | icons |
+| @fontsource-variable/fraunces, source-sans-3 | self-hosted fonts |
+| date-fns | dates |
+| recharts, embla-carousel-react, react-day-picker, input-otp, react-resizable-panels | **template leftovers, not used by the app** |
+| vitest, testing-library, jsdom, eslint, prettier | 20 test files, lint |
+
+## 10. Built beyond the brief
+Backup and restore with undo. Picture usage check before delete. Share image size check. RSS feed. Host-based indexing gate. Database-level single-featured index. Publish checklist. Sign out everywhere. `/admin` shortcut.
+
+## Risks and gaps
+
+**Tables without RLS:** none (all 6 have RLS on).
+
+**Security risks**
+1. The `SUPABASE_SERVICE_ROLE_KEY` secret is stored as a Lovable integration secret. App code never uses it (an ESLint rule blocks importing `client.server`), but it exists. Never copy it to Vercel.
+2. The `images` bucket is public. Anyone with an address can open any uploaded picture, including ones only used in drafts.
+3. Table grants could not be listed by my read query, so this audit has not confirmed them.
+4. Supabase Auth settings (sign-ups disabled, email confirmation, password rules, redirect URLs) were not checked here. Public sign-up must be turned off in the Supabase dashboard; the app only hides it.
+5. `has_role` can be called by any signed-in user. That is low risk, because it only answers yes or no.
+
+**Not production-ready**
+- No keep-alive, so a free-tier project can pause.
+- Backups don't include picture files.
+- Picture compression happens only in the browser. The server checks only the file type and size limit, not the pixel size.
+- `SITE_URL` must be set on Vercel, or the site stays noindex.
+- `public/_headers` does nothing on Vercel. Unused template packages make installs bigger.
