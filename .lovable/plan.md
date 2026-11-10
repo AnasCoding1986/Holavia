@@ -265,3 +265,38 @@ Backup and restore with undo. Picture usage check before delete. Share image siz
 - Picture compression happens only in the browser. The server checks only the file type and size limit, not the pixel size.
 - `SITE_URL` must be set on Vercel, or the site stays noindex.
 - `public/_headers` does nothing on Vercel. Unused template packages make installs bigger.
+
+---
+
+# Part 3 — SEO report (separate)
+
+| # | SEO task | Where in the code | What it does | Status |
+|---|---|---|---|---|
+| 1 | Page titles and descriptions | public-seo.ts, each public page file | Gives every public page its own title and description, written from the page's content | complete |
+| 2 | Canonical links | public-seo.ts (leaf pages only) | Gives each page one full official address, so Google doesn't treat copies as separate pages | complete |
+| 3 | Open Graph and Twitter cards | public-seo.ts | Links shared on WhatsApp, Facebook, X and LinkedIn show a title, a summary and a picture | complete |
+| 4 | Share image size guard | share-image.server.ts | Uses the article's cover only when it is under 300 KB, otherwise the default share picture (og-default.png), so previews still appear | complete |
+| 5 | Article dates | article page head | Adds the published and modified dates for search engines and social sites | complete |
+| 6 | Structured data (JSON-LD) | public-seo.ts | Adds WebSite, Organization (with logo), BlogPosting (headline, dates, word count, section, language, image) and BreadcrumbList | complete |
+| 7 | Sitemap | /sitemap.xml | Lists the home page, the blog, published articles, topics and static pages, with last-changed dates | complete |
+| 8 | robots.txt | /robots.txt | Allows crawling only on the live site address. Blocks /dashboard and /admin and points to the sitemap | complete |
+| 9 | Indexing gate | start.ts middleware + SITE_URL | Adds noindex on preview addresses, /search, /login, /reset-password, /dashboard, /admin and error pages | complete |
+| 10 | Real 404s | __root, error-page.ts | Unknown addresses and page numbers past the end get a branded page with a true 404 status, which tells Google the page doesn't exist | complete |
+| 11 | Error page | error-page.ts | Branded error page that is kept out of search results | complete |
+| 12 | Content rendered on the server | public pages | The text is already in the HTML that crawlers fetch, with no waiting for scripts | complete |
+| 13 | One h1 per page, real headings | reader components | A clear heading order helps search engines and screen readers | complete |
+| 14 | Alt text on pictures | images table, editor | Every picture must have alt text; the publish checklist warns when it's missing | complete |
+| 15 | Clean addresses | slug.ts | Short readable addresses like /articles/sleep-better-tonight | complete |
+| 16 | Speed (Core Web Vitals) | fonts, logo WebP, cover preload, code-splitting | Measured in this project: LCP about 2.4 s on home and articles, CLS 0. Google uses speed in ranking | complete |
+| 17 | Caching | public-path.ts, vercel.json | Fast repeat visits. Logged-in pages are never cached | complete |
+| 18 | RSS feed | /rss.xml + head link | Feed readers can find new articles | complete |
+| 19 | Icons and web app manifest | public/ | Shows the site icon in browser tabs, on phone home screens and in some search results | complete |
+
+## Still needed (outside the code)
+1. **Set `SITE_URL` on Vercel** to the real address. Without it, every page stays noindex, which is a safety default.
+2. **Add the site to Google Search Console**, verify it and submit `/sitemap.xml`.
+3. **Optional:** Bing Webmaster Tools. Test share cards with the Facebook and LinkedIn preview tools after publishing.
+4. **Content:** finish the About and Health note texts and publish more articles. A site with 1 published article has little for search engines to rank.
+
+## Not done (not in the brief)
+No analytics or tracking. No multiple languages (hreflang). No author pages. No FAQ markup.
