@@ -42,7 +42,7 @@ export type EditorSnapshot = {
   text: string;
 };
 
-function snapshotOf(editor: Editor): EditorSnapshot {
+export function snapshotOf(editor: Editor): EditorSnapshot {
   return {
     html: editor.getHTML(),
     json: editor.getJSON() as Record<string, unknown>,
@@ -313,9 +313,12 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 export function ArticleEditor({
   content,
   onSnapshot,
+  editorRef,
 }: {
   content: Json;
   onSnapshot: (snapshot: EditorSnapshot) => void;
+  /** Lets the parent read the live document at save time. */
+  editorRef?: React.RefObject<Editor | null>;
 }) {
   const editor = useEditor({
     extensions: [
