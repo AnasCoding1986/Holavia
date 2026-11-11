@@ -3,10 +3,11 @@ import { useServerFn } from "@tanstack/react-start";
 
 import type { Json } from "@/integrations/supabase/types";
 import { ArrowLeft, Eye, Star, Trash2 } from "lucide-react";
+import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { ArticleEditor, type EditorSnapshot } from "@/components/dashboard/article-editor";
+import { ArticleEditor, snapshotOf, type EditorSnapshot } from "@/components/dashboard/article-editor";
 import { ArticleEditorSkeleton } from "@/components/dashboard/article-editor-skeleton";
 import { ArticlePreview } from "@/components/dashboard/article-preview";
 import { PicturePicker } from "@/components/dashboard/picture-picker";
@@ -94,6 +95,7 @@ function EditorPage() {
   const previewPanelRef = useRef<HTMLDivElement>(null);
   const editRevisionRef = useRef(0);
   const saveInFlightRef = useRef(false);
+  const editorRef = useRef<Editor | null>(null);
 
   const [title, setTitle] = useState(article.title);
   const [slug, setSlug] = useState(article.slug);
