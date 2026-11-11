@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import type { Database, Json } from "@/integrations/supabase/types";
-import { rebuildFigures, collectFigures, type FigureImage } from "@/lib/article-figures";
+import { rebuildFigures, collectFigures, pruneFigures, type FigureImage } from "@/lib/article-figures";
 import { readingTimeMinutes } from "@/lib/reading-time";
 import { requireOwner } from "@/lib/require-owner";
 import { articleTextFromHtml, sanitizeArticleHtml } from "@/lib/sanitize-article";
@@ -145,6 +145,9 @@ async function prepareWrite(
     for (const row of rows ?? []) images.set(row.id, row);
   }
   const cleanHtml = sanitizeArticleHtml(rebuildFigures(data.bodyHtml, data.bodyJson, images));
+  // body_json keeps exactly the figures that made it into the HTML, so the
+  // editor and the public page can never disagree about a picture.
+  const cleanJson = pruneFigures(data.bodyJson, images);
   const bodyText = articleTextFromHtml(cleanHtml);
   const baseSlug = slugify(data.slug || data.title);
 
@@ -163,7 +166,7 @@ async function prepareWrite(
     slug: finalSlug,
     topic_id: data.topicId,
     excerpt: data.excerpt?.trim() ? data.excerpt.trim() : null,
-    body_json: data.bodyJson as Json,
+    body_json: cleanJson as Json,
     body_html: cleanHtml,
     body_text: bodyText,
     reading_time_minutes: readingTimeMinutes(bodyText),

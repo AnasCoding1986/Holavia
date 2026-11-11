@@ -3,10 +3,11 @@ import { useServerFn } from "@tanstack/react-start";
 
 import type { Json } from "@/integrations/supabase/types";
 import { ArrowLeft, Eye, Star, Trash2 } from "lucide-react";
+import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { ArticleEditor, type EditorSnapshot } from "@/components/dashboard/article-editor";
+import { ArticleEditor, snapshotOf, type EditorSnapshot } from "@/components/dashboard/article-editor";
 import { ArticleEditorSkeleton } from "@/components/dashboard/article-editor-skeleton";
 import { ArticlePreview } from "@/components/dashboard/article-preview";
 import { PicturePicker } from "@/components/dashboard/picture-picker";
@@ -45,6 +46,7 @@ import {
 import type { ImageRow } from "@/lib/dashboard-types";
 import { getImageFn } from "@/lib/images.functions";
 import { countWords, readingTimeMinutes } from "@/lib/reading-time";
+import { jsonDeepEqual } from "@/lib/json-equal";
 import { slugify } from "@/lib/slug";
 import { suggestExcerpt } from "@/lib/paste-normalize";
 import { dashboardHead } from "@/lib/dashboard-head";
@@ -94,6 +96,7 @@ function EditorPage() {
   const previewPanelRef = useRef<HTMLDivElement>(null);
   const editRevisionRef = useRef(0);
   const saveInFlightRef = useRef(false);
+  const editorRef = useRef<Editor | null>(null);
 
   const [title, setTitle] = useState(article.title);
   const [slug, setSlug] = useState(article.slug);
@@ -158,24 +161,35 @@ function EditorPage() {
     }
   }, [storageKey]);
 
+  // The live editor document is the source of truth for saves. React state
+  // can predate the editor (initial load, restored copy), and saving a stale
+  // snapshot is how deleted pictures used to come back.
+  const liveBody = useCallback(
+    (): EditorSnapshot =>
+      editorRef.current ? snapshotOf(editorRef.current) : stateRef.current.body,
+    [],
+  );
+
   const currentCopy = useCallback((): LocalCopy => {
     const s = stateRef.current;
+    const bodyNow = liveBody();
     return {
       title: s.title,
       slug: s.slug,
       topicId: s.topicId,
       excerpt: s.excerpt,
-      html: s.body.html,
-      json: s.body.json,
+      html: bodyNow.html,
+      json: bodyNow.json,
       savedAt: Date.now(),
     };
-  }, []);
+  }, [liveBody]);
 
   const saveDraft = useCallback(async () => {
     if (saveInFlightRef.current) return;
     saveInFlightRef.current = true;
     const revision = editRevisionRef.current;
     const s = stateRef.current;
+    const bodyNow = liveBody();
     setSaveState("saving");
     try {
       const row = await saveDraftFn({
@@ -185,8 +199,8 @@ function EditorPage() {
           slug: s.slug,
           topicId: s.topicId,
           excerpt: s.excerpt || null,
-          bodyJson: s.body.json,
-          bodyHtml: s.body.html,
+          bodyJson: bodyNow.json,
+          bodyHtml: bodyNow.html,
           coverImageId: s.cover?.id ?? null,
         },
       });
@@ -212,7 +226,7 @@ function EditorPage() {
     } finally {
       saveInFlightRef.current = false;
     }
-  }, [article.id, clearLocal, currentCopy, writeLocal]);
+  }, [article.id, clearLocal, currentCopy, writeLocal, liveBody]);
 
   const saveDraftRef = useRef(saveDraft);
   saveDraftRef.current = saveDraft;
@@ -236,13 +250,16 @@ function EditorPage() {
     return undefined;
   }, [dirty, isDraft, title, slug, topicId, excerpt, body, cover, writeLocal, currentCopy]);
 
-  // Offer to restore a newer local safety copy.
+  // Offer to restore a newer local safety copy. The comparison uses the body
+  // JSON, not the HTML: the editor's HTML carries data-* attributes the
+  // server strips, so the two HTML strings never match even for identical
+  // content and the dialog would appear when nothing changed.
   useEffect(() => {
     const local = readLocal();
     if (
       local &&
       local.savedAt > new Date(article.updated_at).getTime() &&
-      local.html !== article.body_html
+      !jsonDeepEqual(local.json, article.body_json)
     ) {
       setRestoreOffer(local);
     }
@@ -351,6 +368,7 @@ function EditorPage() {
 
   async function updateLive() {
     const s = stateRef.current;
+    const bodyNow = liveBody();
     setBusy(true);
     setSaveState("saving");
     try {
@@ -361,8 +379,8 @@ function EditorPage() {
           slug: s.slug,
           topicId: s.topicId,
           excerpt: s.excerpt || null,
-          bodyJson: s.body.json,
-          bodyHtml: s.body.html,
+          bodyJson: bodyNow.json,
+          bodyHtml: bodyNow.html,
           coverImageId: s.cover?.id ?? null,
         },
       });
@@ -695,6 +713,7 @@ function EditorPage() {
           <ArticleEditor
             key={editorKey}
             content={body.json as Json}
+            editorRef={editorRef}
             onSnapshot={(snapshot) => {
               setBody(snapshot);
               markDirty();
