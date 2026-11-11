@@ -135,3 +135,12 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 - [x] Remove Dashboard from desktop and mobile public navigation for every session
 - [x] Verify navigation regression tests (135 tests pass); owner/session guards unchanged and source-reviewed
 - [ ] Live signed-out redirect verification: sandbox React refresh preamble error prevents hydration; no dashboard content was exposed
+
+# Editor: deleted picture comes back
+
+- [x] Diagnose: body_json and body_html diverged (editor loads JSON, public page shows HTML); saves could persist a stale body
+- [x] Saves (draft autosave, published update, local safety copy) now read the live editor document
+- [x] Server prunes figures from body_json that cannot render, so JSON and HTML stay consistent
+- [x] Restore dialog compares body JSON (deep equal) instead of incompatible HTML strings
+- [x] Regression tests: figure deletion fires a snapshot without the figure; full page autosaves without it (142 tests pass)
+- [ ] Repair the one divergent article's body_json (SQL proposed, waiting for approval)
