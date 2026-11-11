@@ -42,7 +42,10 @@ const fixtures = vi.hoisted(() => ({
   },
   blocker: { status: "idle", reset: vi.fn(), proceed: vi.fn() },
   navigate: vi.fn(),
-  save: vi.fn(async () => ({ slug: "gentle-mornings", updated_at: "2026-10-01T00:01:00Z" })),
+  save: vi.fn(async (_call: { data: { bodyJson: Record<string, unknown>; bodyHtml: string } }) => ({
+    slug: "gentle-mornings",
+    updated_at: "2026-10-01T00:01:00Z",
+  })),
 }));
 
 vi.mock("@tanstack/react-router", () => ({

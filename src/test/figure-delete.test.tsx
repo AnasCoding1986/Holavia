@@ -55,7 +55,7 @@ describe("deleting an inline picture", () => {
     await waitFor(() => {
       expect(snapshots.length).toBeGreaterThan(0);
     });
-    const last = snapshots[snapshots.length - 1];
+    const last = snapshots[snapshots.length - 1]!;
     console.log("snapshots:", snapshots.length);
     console.log("figures in last json:", figuresIn(last.json));
     console.log("figure in last html:", last.html.includes("<figure"));
