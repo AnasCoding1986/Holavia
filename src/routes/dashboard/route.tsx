@@ -74,14 +74,14 @@ function DashboardLayout() {
     <div className="min-h-screen bg-background md:flex">
       <aside className="hidden w-60 shrink-0 flex-col gap-6 border-r border-border p-4 md:flex">
         <div className="px-3">
-          <Logo size="sm" />
+          <Link to="/" aria-label="Holavia home" className="inline-flex min-h-11 items-center rounded-md"><Logo size="sm" /></Link>
         </div>
         <NavLinks />
         <div className="mt-auto">{logOutButton}</div>
       </aside>
 
       <header className="flex items-center justify-between border-b border-border px-4 py-2 md:hidden">
-        <Logo size="sm" />
+        <Link to="/" aria-label="Holavia home" className="inline-flex min-h-11 items-center rounded-md"><Logo size="sm" /></Link>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Open menu">
@@ -90,7 +90,7 @@ function DashboardLayout() {
           </SheetTrigger>
           <SheetContent side="left" className="flex w-72 flex-col gap-6 bg-background">
             <SheetTitle className="sr-only">Holavia dashboard</SheetTitle>
-            <Logo size="sm" />
+            <Link to="/" aria-label="Holavia home" className="inline-flex min-h-11 items-center rounded-md" onClick={() => setOpen(false)}><Logo size="sm" /></Link>
             <NavLinks onNavigate={() => setOpen(false)} />
             <div className="mt-auto">{logOutButton}</div>
           </SheetContent>
