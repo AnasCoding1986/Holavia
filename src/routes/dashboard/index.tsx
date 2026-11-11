@@ -32,6 +32,8 @@ const PANELS = [
   { to: "/dashboard/backup", title: "Backup", line: "Download or restore a copy of your blog." },
 ] as const;
 
+const TOPICS_KEY = ["dashboard", "topics"] as const;
+
 function joinNames(names: string[]): string {
   if (names.length === 1) return `${names[0]}.`;
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`;
