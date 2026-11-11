@@ -160,24 +160,35 @@ function EditorPage() {
     }
   }, [storageKey]);
 
+  // The live editor document is the source of truth for saves. React state
+  // can predate the editor (initial load, restored copy), and saving a stale
+  // snapshot is how deleted pictures used to come back.
+  const liveBody = useCallback(
+    (): EditorSnapshot =>
+      editorRef.current ? snapshotOf(editorRef.current) : stateRef.current.body,
+    [],
+  );
+
   const currentCopy = useCallback((): LocalCopy => {
     const s = stateRef.current;
+    const bodyNow = liveBody();
     return {
       title: s.title,
       slug: s.slug,
       topicId: s.topicId,
       excerpt: s.excerpt,
-      html: s.body.html,
-      json: s.body.json,
+      html: bodyNow.html,
+      json: bodyNow.json,
       savedAt: Date.now(),
     };
-  }, []);
+  }, [liveBody]);
 
   const saveDraft = useCallback(async () => {
     if (saveInFlightRef.current) return;
     saveInFlightRef.current = true;
     const revision = editRevisionRef.current;
     const s = stateRef.current;
+    const bodyNow = liveBody();
     setSaveState("saving");
     try {
       const row = await saveDraftFn({
@@ -187,8 +198,8 @@ function EditorPage() {
           slug: s.slug,
           topicId: s.topicId,
           excerpt: s.excerpt || null,
-          bodyJson: s.body.json,
-          bodyHtml: s.body.html,
+          bodyJson: bodyNow.json,
+          bodyHtml: bodyNow.html,
           coverImageId: s.cover?.id ?? null,
         },
       });
