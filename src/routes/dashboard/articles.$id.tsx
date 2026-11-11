@@ -46,6 +46,7 @@ import {
 import type { ImageRow } from "@/lib/dashboard-types";
 import { getImageFn } from "@/lib/images.functions";
 import { countWords, readingTimeMinutes } from "@/lib/reading-time";
+import { jsonDeepEqual } from "@/lib/json-equal";
 import { slugify } from "@/lib/slug";
 import { suggestExcerpt } from "@/lib/paste-normalize";
 import { dashboardHead } from "@/lib/dashboard-head";
@@ -249,13 +250,16 @@ function EditorPage() {
     return undefined;
   }, [dirty, isDraft, title, slug, topicId, excerpt, body, cover, writeLocal, currentCopy]);
 
-  // Offer to restore a newer local safety copy.
+  // Offer to restore a newer local safety copy. The comparison uses the body
+  // JSON, not the HTML: the editor's HTML carries data-* attributes the
+  // server strips, so the two HTML strings never match even for identical
+  // content and the dialog would appear when nothing changed.
   useEffect(() => {
     const local = readLocal();
     if (
       local &&
       local.savedAt > new Date(article.updated_at).getTime() &&
-      local.html !== article.body_html
+      !jsonDeepEqual(local.json, article.body_json)
     ) {
       setRestoreOffer(local);
     }
