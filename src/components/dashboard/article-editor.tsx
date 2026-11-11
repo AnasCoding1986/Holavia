@@ -15,7 +15,7 @@ import {
   Redo2,
   Undo2,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Figure } from "@/components/dashboard/figure-node";
@@ -349,6 +349,10 @@ export function ArticleEditor({
     },
     onUpdate: ({ editor: e }) => onSnapshot(snapshotOf(e)),
   });
+
+  useEffect(() => {
+    if (editorRef) editorRef.current = editor;
+  }, [editor, editorRef]);
 
   return (
     <div className="rounded-lg border border-input bg-surface">
