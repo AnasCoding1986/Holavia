@@ -84,7 +84,7 @@ function figuresIn(json: unknown): number {
   return count;
 }
 
-describe("repro: full editor page saves a deleted picture", () => {
+describe("full editor page saves a deleted picture", () => {
   afterEach(() => {
     cleanup();
     fixtures.save.mockClear();

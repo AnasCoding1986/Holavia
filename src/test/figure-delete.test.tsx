@@ -37,7 +37,7 @@ function figuresIn(json: Record<string, unknown>): number {
   return count;
 }
 
-describe("repro: deleting an inline picture", () => {
+describe("deleting an inline picture", () => {
   afterEach(() => cleanup());
 
   it("fires onSnapshot with the figure removed", async () => {
