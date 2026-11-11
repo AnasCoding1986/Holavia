@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { overviewStatsFn } from "@/lib/articles.functions";
 import { backupStatusFn } from "@/lib/backup.functions";
 import { backupIsDue } from "@/lib/backup-schema";
+import { listTopicsWithCountsFn } from "@/lib/site.functions";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => dashboardHead("Overview"),
@@ -21,9 +22,20 @@ const PANELS = [
     title: "Pictures",
     line: "Upload images with alt text and captions.",
   },
-  { to: "/dashboard/topics", title: "Topics", line: "Food, Sleep, Mind and Movement." },
+  { to: "/dashboard/topics", title: "Topics", line: "Organise your blog topics." },
   { to: "/dashboard/pages", title: "Pages", line: "About, Contact, Health note and Privacy." },
+  {
+    to: "/dashboard/settings",
+    title: "Settings",
+    line: "Blog name, slogan, footer and contact details.",
+  },
+  { to: "/dashboard/backup", title: "Backup", line: "Download or restore a copy of your blog." },
 ] as const;
+
+function joinNames(names: string[]): string {
+  if (names.length === 1) return `${names[0]}.`;
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`;
+}
 
 function Overview() {
   const { ownerEmail } = Route.useRouteContext();
@@ -32,6 +44,12 @@ function Overview() {
     queryKey: ["dashboard", "backup-status"],
     queryFn: () => backupStatusFn(),
   });
+
+  const topics = useQuery({
+    queryKey: TOPICS_KEY,
+    queryFn: () => listTopicsWithCountsFn(),
+  });
+  const topicLine = topics.data?.length ? joinNames(topics.data.map((t) => t.name)) : null;
 
   return (
     <div className="max-w-3xl">
@@ -110,10 +128,12 @@ function Overview() {
           <li key={p.to}>
             <Link
               to={p.to}
-              className="block rounded-lg border border-border p-4 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="block min-h-11 rounded-lg border border-border p-4 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <h2 className="font-medium text-foreground">{p.title}</h2>
-              <p className="text-sm text-muted-foreground">{p.line}</p>
+              <p className="text-sm text-muted-foreground">
+                {p.to === "/dashboard/topics" && topicLine ? topicLine : p.line}
+              </p>
             </Link>
           </li>
         ))}
