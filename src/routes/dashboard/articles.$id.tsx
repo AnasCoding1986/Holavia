@@ -225,7 +225,7 @@ function EditorPage() {
     } finally {
       saveInFlightRef.current = false;
     }
-  }, [article.id, clearLocal, currentCopy, writeLocal]);
+  }, [article.id, clearLocal, currentCopy, writeLocal, liveBody]);
 
   const saveDraftRef = useRef(saveDraft);
   saveDraftRef.current = saveDraft;
@@ -364,6 +364,7 @@ function EditorPage() {
 
   async function updateLive() {
     const s = stateRef.current;
+    const bodyNow = liveBody();
     setBusy(true);
     setSaveState("saving");
     try {
@@ -374,8 +375,8 @@ function EditorPage() {
           slug: s.slug,
           topicId: s.topicId,
           excerpt: s.excerpt || null,
-          bodyJson: s.body.json,
-          bodyHtml: s.body.html,
+          bodyJson: bodyNow.json,
+          bodyHtml: bodyNow.html,
           coverImageId: s.cover?.id ?? null,
         },
       });
@@ -708,6 +709,7 @@ function EditorPage() {
           <ArticleEditor
             key={editorKey}
             content={body.json as Json}
+            editorRef={editorRef}
             onSnapshot={(snapshot) => {
               setBody(snapshot);
               markDirty();
