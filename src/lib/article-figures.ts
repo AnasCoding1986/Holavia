@@ -62,6 +62,28 @@ export function figureHtml(image: FigureImage, alt: string, caption: string): st
 }
 
 /**
+ * Removes figure nodes whose picture is missing from the images table, so the
+ * stored body_json always matches the rebuilt body_html. Without this, a
+ * figure could vanish from the public page but stay in the editor data and
+ * reappear on the next load.
+ */
+export function pruneFigures(json: unknown, images: Map<string, FigureImage>): unknown {
+  const walk = (node: unknown): unknown => {
+    if (!node || typeof node !== "object") return node;
+    const n = node as { type?: unknown; attrs?: Record<string, unknown>; content?: unknown };
+    if (n.type === "figure") {
+      const id = n.attrs?.["imageId"];
+      return typeof id === "string" && images.has(id) ? node : null;
+    }
+    if (Array.isArray(n.content)) {
+      return { ...n, content: n.content.map(walk).filter((child) => child !== null) };
+    }
+    return node;
+  };
+  return walk(json);
+}
+
+/**
  * Replaces each <figure> in the editor HTML, in order, with the server-built
  * figure for the matching JSON node. Unknown pictures are dropped.
  */
