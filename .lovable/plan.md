@@ -101,3 +101,45 @@ Triggers using it: `articles_before_insert_update` (BEFORE INSERT and BEFORE UPD
 - Owner-signed-in editor flow was not clicked through in the browser; behaviour was proven at the database level, which every save path goes through.
 - RSS and the sitemap read the same date, so they follow the new rule automatically (not separately tested).
 - Two older security warnings exist that this change did not cause.
+
+---
+
+# Appendix: The two older security warnings
+
+Source: Supabase database advisor (security linter), shown automatically after the migration and re-read just now. Neither was caused by the publish-date change.
+
+## Warning 1 — Signed-In Users Can Execute SECURITY DEFINER Function
+
+Exact text:
+> WARN: Signed-In Users Can Execute SECURITY DEFINER Function
+> Function `public.has_role(_user_id uuid, _role public.app_role)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/has_role`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.
+
+Affected object: database function `public.has_role` (the "is this person the owner?" check).
+
+What it means: any signed-in account can call this function and ask "does user X have role Y?". The function runs with elevated rights so it can read the roles list.
+
+Real risk for this project: very low.
+- No public sign-up exists; the only account is the owner.
+- The answer is only yes/no — it cannot change roles or read other data.
+- Calling it is intentional: the app uses it in three places to confirm the owner (`require-owner.ts` on every dashboard server action, `owner-client.ts` for dashboard entry, `restore.ts` before a restore), and all access rules depend on it.
+
+Proposed fix: keep it as is and mark the warning as intended. Revoking access or switching it to normal rights would break the owner check and lock the owner out of the dashboard. Optional hardening (only if wanted): a new version that only answers about the caller themselves (always uses the signed-in user's id), with app calls updated to match — one migration plus three small code changes.
+
+## Warning 2 — Leaked Password Protection Disabled
+
+Exact text:
+> WARN: Leaked Password Protection Disabled
+> Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.
+
+Affected object: Supabase Auth setting (Authentication -> password security) for project holavia-prod. Not a table or function.
+
+What it means: when a password is set or changed, Supabase does not check it against public lists of leaked passwords.
+
+Real risk for this project: low-to-moderate, and the most worthwhile of the two.
+- Only one account, but it is the account that controls everything; a leaked/reused password would be the easiest way in.
+- Affects only new or changed passwords (owner password change and reset).
+
+Proposed fix: turn on "Leaked password protection" in the Supabase dashboard (Authentication -> Providers/Email -> password security). It is a dashboard setting, no code or migration. Supabase offers it on the Pro plan and above, so it depends on the project's plan. Also use a long unique password for the owner account.
+
+## Not security (for completeness)
+The advisor also lists 8 performance notes (3 missing indexes on picture links, 5 "two read rules on one table"). With this blog's small size they have no noticeable effect; no action proposed.
