@@ -145,5 +145,5 @@ SITE_URL remains unset for production setup on Vercel. Real public SSR and homeâ
 - [x] Regression tests: figure deletion fires a snapshot without the figure; full page autosaves without it (142 tests pass)
 - [ ] Repair the one divergent article's body_json (SQL proposed, waiting for approval)
 
-- [ ] Re-publish updates published_at (trigger migration, awaiting SQL approval)
+- [x] Re-publish updates published_at (trigger migration applied and tested)
 - [ ] Portfolio case study (plan pending approval)
