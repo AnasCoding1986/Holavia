@@ -250,6 +250,19 @@ export function ReaderShell({ children }: { children: ReactNode }) {
               © {new Date().getUTCFullYear()} {settings.blog_title}
             </p>
           </div>
+          <p className="text-center text-sm text-muted-foreground md:col-span-2 md:text-left">
+            Crafted by{" "}
+            <Button asChild variant="link" className="px-0 text-sm">
+              <a
+                href="https://anchorstacklabs.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Anchorstack (external site, opens in a new tab)"
+              >
+                Anchorstack
+              </a>
+            </Button>
+          </p>
         </div>
       </footer>
     </div>
