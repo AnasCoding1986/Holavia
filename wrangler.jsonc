@@ -7,5 +7,10 @@
   "assets": {
     "directory": ".output/public",
     "binding": "ASSETS"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://sieldrynarmmwumywmwf.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_CxWVMC8Rd7H6RUodmpkuHA_xpXXywa2",
+    "SUPABASE_PROJECT_ID": "sieldrynarmmwumywmwf"
   }
 }
